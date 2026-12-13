@@ -149,6 +149,7 @@
             position: relative;
         }
         .size-9 .sudoku-cell { font-size: clamp(1.05rem, 3.2vw, 1.55rem); }
+        .size-mid .sudoku-cell { font-size: clamp(0.82rem, 2.3vw, 1.2rem); }
         .size-16 .sudoku-cell { font-size: clamp(0.68rem, 1.8vw, 1.02rem); }
         .sudoku-cell.box-right { border-right: 2.5px solid #94a3b8; }
         .sudoku-cell.box-bottom { border-bottom: 2.5px solid #94a3b8; }
@@ -205,7 +206,7 @@
                 </button>
                 <button id="mainTabSudoku" onclick="switchMainTool('sudoku')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
                     <span>🔢</span>
-                    <span>數獨 9×9/16×16</span>
+                    <span>數獨 4×4~16×16</span>
                 </button>
             </div>
         </nav>
@@ -537,7 +538,7 @@
         </div>
 
         <!-- ===================================================================== -->
-        <!-- 分頁三：數獨解題小工具（支援 9×9 與 16×16）                              -->
+        <!-- 分頁三：數獨解題小工具（支援 4×4 ~ 16×16 全尺寸）                         -->
         <!-- ===================================================================== -->
         <div id="sectionSudoku" class="hidden space-y-5">
             <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -545,14 +546,19 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <span class="text-2xl">🔢</span>
                         <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">數獨解題小工具</h1>
-                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">v2.0 支援 9×9 與 16×16</span>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">v2.5 全尺寸 4×4 ~ 16×16</span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">支援手機／電腦截圖貼上自動辨識 9×9（1~9）與 16×16（1~16）十六宮格數獨、一鍵秒解與單格提示。</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">完整支援 4×4、6×6、8×8、9×9、10×10、12×12、16×16 各種宮格大小、截圖自動辨識與一鍵秒解。</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
-                        <button id="sModeBtn9" onclick="sSwitchBoardSize(9)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">9×9 標準</button>
-                        <button id="sModeBtn16" onclick="sSwitchBoardSize(16)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">16×16 十六宮格</button>
+                    <div class="inline-flex flex-wrap rounded-xl bg-slate-950 p-1 border border-slate-800 gap-0.5">
+                        <button id="sModeBtn4" onclick="sSwitchBoardSize(4)" class="px-2 py-1 rounded-lg text-xs font-bold transition">4×4</button>
+                        <button id="sModeBtn6" onclick="sSwitchBoardSize(6)" class="px-2 py-1 rounded-lg text-xs font-bold transition">6×6</button>
+                        <button id="sModeBtn8" onclick="sSwitchBoardSize(8)" class="px-2 py-1 rounded-lg text-xs font-bold transition">8×8</button>
+                        <button id="sModeBtn9" onclick="sSwitchBoardSize(9)" class="px-2 py-1 rounded-lg text-xs font-bold transition">9×9</button>
+                        <button id="sModeBtn10" onclick="sSwitchBoardSize(10)" class="px-2 py-1 rounded-lg text-xs font-bold transition">10×10</button>
+                        <button id="sModeBtn12" onclick="sSwitchBoardSize(12)" class="px-2 py-1 rounded-lg text-xs font-bold transition">12×12</button>
+                        <button id="sModeBtn16" onclick="sSwitchBoardSize(16)" class="px-2 py-1 rounded-lg text-xs font-bold transition">16×16</button>
                     </div>
                     <button onclick="sLoadExpertScreenshotPreset()" class="px-3 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 text-xs font-semibold transition">📱 9×9 專家範例</button>
                     <button onclick="sLoadPreset16x16()" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-semibold transition">🧩 16×16 範例</button>
@@ -567,7 +573,7 @@
                         <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-xl shrink-0">📷</div>
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-base sm:text-lg font-bold text-white">截圖自動辨識（支援 9×9 與 16×16）</h2>
+                                <h2 class="text-base sm:text-lg font-bold text-white">截圖自動辨識（支援 4×4 ~ 16×16 全尺寸）</h2>
                                 <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">⚡ 內建兩位數（10~16）與網格解析引擎</span>
                             </div>
                             <p class="text-xs text-slate-400 mt-0.5">上傳截圖或按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Win+Shift+S</kbd> 框選後按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Ctrl+V</kbd> 貼上即可自動辨識並求解！</p>
@@ -575,9 +581,14 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="sVisionSizeHint" onchange="sReRunLastImage()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 font-medium focus:outline-none focus:border-blue-500">
-                            <option value="auto" selected>📐 自動偵測 9×9 / 16×16</option>
-                            <option value="9">指定 9 × 9</option>
-                            <option value="16">指定 16 × 16</option>
+                            <option value="auto" selected>📐 自動偵測盤面大小</option>
+                            <option value="4">指定 4 × 4（2×2宮）</option>
+                            <option value="6">指定 6 × 6（2×3宮）</option>
+                            <option value="8">指定 8 × 8（2×4宮）</option>
+                            <option value="9">指定 9 × 9（3×3宮）</option>
+                            <option value="10">指定 10 × 10（2×5宮）</option>
+                            <option value="12">指定 12 × 12（3×4宮）</option>
+                            <option value="16">指定 16 × 16（4×4宮）</option>
                         </select>
                         <input type="file" id="sScreenshotInput" accept="image/*" class="hidden" onchange="sHandleImageUpload(event)">
                         <button onclick="document.getElementById('sScreenshotInput').click()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
@@ -657,46 +668,33 @@
 
     <script>
         // =====================================================================
-        // 全域分頁導覽控制（water / alpaca / sudoku）
+        // 全域分頁切換控制
         // =====================================================================
         let activeMainTool = 'water';
 
         function switchMainTool(tool) {
             activeMainTool = tool;
-            const sections = {
-                water: document.getElementById('sectionWater'),
-                alpaca: document.getElementById('sectionAlpaca'),
-                sudoku: document.getElementById('sectionSudoku')
-            };
-            const tabs = {
-                water: document.getElementById('mainTabWater'),
-                alpaca: document.getElementById('mainTabAlpaca'),
-                sudoku: document.getElementById('mainTabSudoku')
-            };
+            const sections = { water: 'sectionWater', alpaca: 'sectionAlpaca', sudoku: 'sectionSudoku' };
+            const tabs = { water: 'mainTabWater', alpaca: 'mainTabAlpaca', sudoku: 'mainTabSudoku' };
             const activeStyles = {
-                water: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-lg transition flex items-center justify-center gap-1.5',
-                alpaca: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-lg transition flex items-center justify-center gap-1.5',
-                sudoku: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-lg transition flex items-center justify-center gap-1.5'
+                water: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition flex items-center justify-center gap-1.5',
+                alpaca: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow transition flex items-center justify-center gap-1.5',
+                sudoku: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition flex items-center justify-center gap-1.5'
             };
-            const inactiveStyle = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-900 transition flex items-center justify-center gap-1.5';
+            const inactiveStyle = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
 
             Object.keys(sections).forEach(k => {
-                if (k === tool) {
-                    sections[k].classList.remove('hidden');
-                    tabs[k].className = activeStyles[k];
-                } else {
-                    sections[k].classList.add('hidden');
-                    tabs[k].className = inactiveStyle;
-                }
+                document.getElementById(sections[k]).classList.toggle('hidden', k !== tool);
+                document.getElementById(tabs[k]).className = k === tool ? activeStyles[k] : inactiveStyle;
             });
 
-            if (tool === 'sudoku') sRenderAll();
-            if (tool === 'alpaca') aUpdateAllUI();
-            if (tool === 'water') wUpdateUI();
+            if (tool === 'sudoku') {
+                setTimeout(() => sRenderAll(), 10);
+            }
         }
 
         // =====================================================================
-        // 模組一：倒水排序謎題引擎 (Water Sort)
+        // 模組一：倒水排序解題引擎 (Water Sort)
         // =====================================================================
         const W_COLOR_DEFS = {
             '紅': { name: '紅', symbol: '●', bg: '#dc2626', text: '#ffffff' },
@@ -714,147 +712,110 @@
         };
         const W_COLOR_KEYS = Object.keys(W_COLOR_DEFS);
 
-        let wTubeCapacity = 4;
+        let wCapacity = 4;
         let wTubes = [
-            ['紫', '藍', '黃', '黃'], ['粉', '黃', '紅', '紅'],
-            ['粉', '青', '橘', '綠'], ['橘', '綠', '藍', '橘'],
-            ['紫', '青', '綠', '藍'], ['綠', '紫', '橘', '青'],
-            ['青', '紅', '藍', '粉'], ['紫', '黃', '粉', '紅'],
-            [], []
+            ['紫', '藍', '黃', '黃'], ['粉', '黃', '紅', '紅'], ['粉', '青', '橘', '綠'],
+            ['橘', '綠', '藍', '橘'], ['紫', '青', '綠', '藍'], ['綠', '紫', '橘', '青'],
+            ['青', '紅', '藍', '粉'], ['紫', '黃', '粉', '紅'], [], []
         ];
-        let wSelectedColor = '藍';
-        let wIsEraserMode = false;
-        let wDisplayMode = 0;
-        let wIsPlaybackMode = false;
-        let wSolutionSteps = [];
-        let wStateHistory = [];
-        let wCurrentStepIdx = 0;
-        let wAutoPlayTimer = null;
-        let wLastUploadedBase64 = null;
+        let wSelectedColor = '藍', wIsEraser = false, wDisplayMode = 0;
+        let wIsPlayback = false, wSteps = [], wHistory = [], wStepIdx = 0, wAutoTimer = null, wLastB64 = null;
 
         function wLoadPreset10Colors() {
-            wStopAutoPlay(); wIsPlaybackMode = false; wTubeCapacity = 5;
+            wStopAutoPlay(); wIsPlayback = false; wCapacity = 5;
             wTubes = [
-                ['粉', '棕', '青', '灰', '黃'], ['紫', '粉', '藍', '藍', '紫'],
-                ['藍', '棕', '紅', '綠', '紫'], ['粉', '青', '黃', '灰', '黃'],
-                ['橘', '粉', '紅', '紅', '青'], ['灰', '橘', '綠', '灰', '紫'],
-                ['綠', '青', '粉', '黃', '棕'], ['綠', '紫', '藍', '紅', '紅'],
-                ['橘', '棕', '青', '橘', '棕'], ['橘', '黃', '灰', '藍', '綠'],
-                [], []
+                ['粉','棕','青','灰','黃'],['紫','粉','藍','藍','紫'],['藍','棕','紅','綠','紫'],
+                ['粉','青','黃','灰','黃'],['橘','粉','紅','紅','青'],['灰','橘','綠','灰','紫'],
+                ['綠','青','粉','黃','棕'],['綠','紫','藍','紅','紅'],['橘','棕','青','橘','棕'],
+                ['橘','黃','灰','藍','綠'],[],[]
             ];
-            wSolutionSteps = []; wStateHistory = []; wHideBanner(); wUpdateUI();
+            wSteps = []; wHistory = []; wHideBanner(); wUpdateUI();
         }
         function wLoadPreset9Colors() {
-            wStopAutoPlay(); wIsPlaybackMode = false; wTubeCapacity = 5;
+            wStopAutoPlay(); wIsPlayback = false; wCapacity = 5;
             wTubes = [
-                ['棕', '橘', '紫', '紅', '綠'], ['黃', '粉', '棕', '紫', '紫'],
-                ['綠', '橘', '黃', '青', '紅'], ['藍', '綠', '紅', '紅', '粉'],
-                ['黃', '青', '粉', '藍', '橘'], ['紫', '棕', '粉', '粉', '橘'],
-                ['綠', '青', '紅', '黃', '藍'], ['綠', '青', '橘', '青', '藍'],
-                ['棕', '紫', '棕', '黃', '藍'], [], []
+                ['棕','橘','紫','紅','綠'],['黃','粉','棕','紫','紫'],['綠','橘','黃','青','紅'],
+                ['藍','綠','紅','紅','粉'],['黃','青','粉','藍','橘'],['紫','棕','粉','粉','橘'],
+                ['綠','青','紅','黃','藍'],['綠','青','橘','青','藍'],['棕','紫','棕','黃','藍'],[],[]
             ];
-            wSolutionSteps = []; wStateHistory = []; wHideBanner(); wUpdateUI();
+            wSteps = []; wHistory = []; wHideBanner(); wUpdateUI();
         }
-        function wSetCapacity(cap) {
-            if (wIsPlaybackMode) wExitPlaybackMode();
-            wTubeCapacity = cap; wTubes = wTubes.map(t => t.slice(0, wTubeCapacity)); wSolutionSteps = []; wUpdateUI();
-        }
-        function wAddEmptyTube() {
-            if (wIsPlaybackMode) wExitPlaybackMode();
-            if (wTubes.length >= 18) return;
-            wTubes.push([]); wSolutionSteps = []; wUpdateUI();
-        }
-        function wRemoveLastTube() {
-            if (wIsPlaybackMode) wExitPlaybackMode();
-            if (wTubes.length <= 2) return;
-            wTubes.pop(); wSolutionSteps = []; wUpdateUI();
-        }
-        function wClearAllTubes() {
-            if (wIsPlaybackMode) wExitPlaybackMode();
-            wTubes = wTubes.map(() => []); wSolutionSteps = []; wHideBanner(); wUpdateUI();
-        }
+        function wSetCapacity(cap) { if (wIsPlayback) wExitPlaybackMode(); wCapacity = cap; wTubes = wTubes.map(t => t.slice(0, cap)); wSteps = []; wUpdateUI(); }
+        function wAddEmptyTube() { if (wIsPlayback) wExitPlaybackMode(); if (wTubes.length < 18) { wTubes.push([]); wSteps = []; wUpdateUI(); } }
+        function wRemoveLastTube() { if (wIsPlayback) wExitPlaybackMode(); if (wTubes.length > 2) { wTubes.pop(); wSteps = []; wUpdateUI(); } }
+        function wClearAllTubes() { if (wIsPlayback) wExitPlaybackMode(); wTubes = wTubes.map(() => []); wSteps = []; wHideBanner(); wUpdateUI(); }
         function wCycleDisplayMode() {
             wDisplayMode = (wDisplayMode + 1) % 3;
-            const labels = ['顯示：顏色＋符號', '顯示：僅顏色文字', '顯示：僅防色差符號'];
-            document.getElementById('wDisplayModeLabel').textContent = labels[wDisplayMode];
+            document.getElementById('wDisplayModeLabel').textContent = ['顯示：顏色＋符號', '顯示：僅顏色文字', '顯示：僅防色差符號'][wDisplayMode];
             wUpdateUI();
         }
-        function wSelectColor(k) { wIsEraserMode = false; wSelectedColor = k; wUpdatePaletteUI(); }
-        function wSelectEraser() { wIsEraserMode = true; wUpdatePaletteUI(); }
+        function wSelectColor(k) { wIsEraser = false; wSelectedColor = k; wUpdatePaletteUI(); }
+        function wSelectEraser() { wIsEraser = true; wUpdatePaletteUI(); }
         function wHandleTubeClick(idx) {
-            if (wIsPlaybackMode) return;
-            if (wIsEraserMode) {
-                if (wTubes[idx].length > 0) { wTubes[idx].pop(); wSolutionSteps = []; wUpdateUI(); }
-                return;
-            }
-            if (wTubes[idx].length >= wTubeCapacity) {
-                wShowBanner('warning', `${idx + 1} 號瓶已滿`, `每瓶最多只能裝 ${wTubeCapacity} 格顏色。`);
-                return;
-            }
-            wTubes[idx].push(wSelectedColor); wSolutionSteps = []; wUpdateUI();
+            if (wIsPlayback) return;
+            if (wIsEraser) { if (wTubes[idx].length > 0) { wTubes[idx].pop(); wSteps = []; wUpdateUI(); } return; }
+            if (wTubes[idx].length >= wCapacity) { wShowBanner('warning', `${idx + 1} 號瓶已滿`, `每瓶最多只能裝 ${wCapacity} 格。`); return; }
+            wTubes[idx].push(wSelectedColor); wSteps = []; wUpdateUI();
         }
-        function wPopTubeTop(e, idx) {
-            e.stopPropagation();
-            if (wIsPlaybackMode) return;
-            if (wTubes[idx].length > 0) { wTubes[idx].pop(); wSolutionSteps = []; wUpdateUI(); }
-        }
+        function wPopTubeTop(e, idx) { e.stopPropagation(); if (!wIsPlayback && wTubes[idx].length > 0) { wTubes[idx].pop(); wSteps = []; wUpdateUI(); } }
+
         function wUpdatePaletteUI() {
-            const grid = document.getElementById('wPaletteGrid');
-            grid.innerHTML = '';
+            const grid = document.getElementById('wPaletteGrid'); grid.innerHTML = '';
             W_COLOR_KEYS.forEach(key => {
-                const def = W_COLOR_DEFS[key];
-                const isSel = !wIsEraserMode && wSelectedColor === key;
+                const def = W_COLOR_DEFS[key], sel = !wIsEraser && wSelectedColor === key;
                 const btn = document.createElement('button');
                 btn.onclick = () => wSelectColor(key);
-                btn.className = `py-2 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 transition transform active:scale-95 ${isSel ? 'ring-2 ring-white scale-[1.03] shadow-lg' : 'opacity-85 hover:opacity-100'}`;
+                btn.className = `py-2 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 transition ${sel ? 'ring-2 ring-white scale-[1.03] shadow-lg' : 'opacity-85 hover:opacity-100'}`;
                 btn.style.backgroundColor = def.bg; btn.style.color = def.text;
                 btn.innerHTML = `<span>${def.name}</span><span>${def.symbol}</span>`;
                 grid.appendChild(btn);
             });
-            const eraserBtn = document.getElementById('wEraserBtn');
-            const labelEl = document.getElementById('wSelectedColorLabel');
-            if (wIsEraserMode) {
-                eraserBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 border border-amber-400 text-xs font-bold shadow transition';
-                labelEl.textContent = '🧹 橡皮擦（點擊試管移除頂層）';
+            const eBtn = document.getElementById('wEraserBtn'), lbl = document.getElementById('wSelectedColorLabel');
+            if (wIsEraser) {
+                eBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 border border-amber-400 text-xs font-bold shadow transition';
+                lbl.textContent = '🧹 橡皮擦';
             } else {
-                eraserBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition';
-                const def = W_COLOR_DEFS[wSelectedColor];
-                labelEl.textContent = `${def.name} (${def.symbol})`;
+                eBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition';
+                lbl.textContent = `${W_COLOR_DEFS[wSelectedColor].name} (${W_COLOR_DEFS[wSelectedColor].symbol})`;
             }
         }
-        function wUpdateColorStats() {
+        function wUpdateUI() {
+            [4, 5, 6].forEach(c => {
+                const btn = document.getElementById(`wCapBtn${c}`);
+                if (btn) btn.className = wCapacity === c ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+            });
+            document.getElementById('wTubeCountBadge').textContent = `${wTubes.length} 瓶`;
+            document.getElementById('wPlaybackPanel').classList.toggle('hidden', !wIsPlayback);
+            document.getElementById('wModeInstruction').classList.toggle('hidden', wIsPlayback);
+            wUpdatePaletteUI();
+
             const counts = {};
             wTubes.forEach(t => t.forEach(c => { counts[c] = (counts[c] || 0) + 1; }));
-            const bar = document.getElementById('wColorStatsBar');
-            bar.innerHTML = '';
-            const keys = Object.keys(counts);
-            if (keys.length === 0) { bar.innerHTML = '<span class="text-xs text-slate-500">目前盤面為空</span>'; return; }
-            keys.forEach(k => {
-                const def = W_COLOR_DEFS[k]; const cnt = counts[k]; const isOk = cnt === wTubeCapacity;
-                const badge = document.createElement('span');
-                badge.className = `px-2 py-0.5 rounded-md text-[11px] font-semibold border ${isOk ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}`;
-                badge.textContent = `${k}${def.symbol}: ${cnt}/${wTubeCapacity}`;
-                bar.appendChild(badge);
+            const bar = document.getElementById('wColorStatsBar'); bar.innerHTML = '';
+            Object.entries(counts).forEach(([k, cnt]) => {
+                const def = W_COLOR_DEFS[k], ok = cnt === wCapacity;
+                const sp = document.createElement('span');
+                sp.className = `px-2 py-0.5 rounded-md text-[11px] font-semibold border ${ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}`;
+                sp.textContent = `${k}${def.symbol}: ${cnt}/${wCapacity}`;
+                bar.appendChild(sp);
             });
-        }
-        function wRenderTubes() {
-            const container = document.getElementById('wTubesContainer');
-            container.innerHTML = '';
-            const cur = wIsPlaybackMode && wStateHistory[wCurrentStepIdx] ? wStateHistory[wCurrentStepIdx] : wTubes;
-            const act = wIsPlaybackMode && wCurrentStepIdx > 0 ? wSolutionSteps[wCurrentStepIdx - 1] : null;
-            const slotH = wTubeCapacity === 4 ? 38 : (wTubeCapacity === 5 ? 32 : 27);
-            const totH = slotH * wTubeCapacity + 8;
 
-            cur.forEach((tube, idx) => {
+            const container = document.getElementById('wTubesContainer'); container.innerHTML = '';
+            const curTubes = wIsPlayback && wHistory[wStepIdx] ? wHistory[wStepIdx] : wTubes;
+            const actStep = wIsPlayback && wStepIdx > 0 ? wSteps[wStepIdx - 1] : null;
+            const slotH = wCapacity === 4 ? 38 : (wCapacity === 5 ? 32 : 27);
+            const totalH = slotH * wCapacity + 8;
+
+            curTubes.forEach((tube, idx) => {
                 const wrap = document.createElement('div');
-                let hl = act ? (act.from === idx ? 'active-from' : (act.to === idx ? 'active-to' : '')) : '';
-                wrap.className = `tube-wrapper flex flex-col items-center gap-2 transition-transform duration-200 ${hl}`;
+                const hCls = actStep ? (actStep.from === idx ? 'active-from' : (actStep.to === idx ? 'active-to' : '')) : '';
+                wrap.className = `tube-wrapper flex flex-col items-center gap-2 transition-transform duration-200 ${hCls}`;
                 const rim = document.createElement('div'); rim.className = 'tube-rim';
-                const body = document.createElement('div'); body.className = 'tube-container'; body.style.height = `${totH}px`;
+                const body = document.createElement('div'); body.className = 'tube-container'; body.style.height = `${totalH}px`;
                 body.onclick = () => wHandleTubeClick(idx);
                 const shine = document.createElement('div'); shine.className = 'tube-glass-shine'; body.appendChild(shine);
 
-                for (let s = 0; s < wTubeCapacity; s++) {
+                for (let s = 0; s < wCapacity; s++) {
                     if (s < tube.length) {
                         const def = W_COLOR_DEFS[tube[s]];
                         const slot = document.createElement('div'); slot.className = 'water-slot';
@@ -862,43 +823,32 @@
                         slot.textContent = wDisplayMode === 0 ? `${def.name}${def.symbol}` : (wDisplayMode === 1 ? def.name : def.symbol);
                         body.appendChild(slot);
                     } else {
-                        const empty = document.createElement('div'); empty.className = 'empty-slot-guide'; empty.style.height = `${slotH}px`;
-                        body.appendChild(empty);
+                        const emp = document.createElement('div'); emp.className = 'empty-slot-guide'; emp.style.height = `${slotH}px`;
+                        body.appendChild(emp);
                     }
                 }
                 const footer = document.createElement('div'); footer.className = 'flex items-center gap-1';
-                const num = document.createElement('span'); num.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-bold';
-                num.textContent = `${idx + 1}號`; footer.appendChild(num);
-                if (!wIsPlaybackMode) {
-                    const pop = document.createElement('button');
-                    pop.onclick = (e) => wPopTubeTop(e, idx);
-                    pop.className = 'px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[10px] font-bold transition';
-                    pop.textContent = '退'; footer.appendChild(pop);
+                footer.innerHTML = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-bold">${idx + 1}號</span>`;
+                if (!wIsPlayback) {
+                    const pBtn = document.createElement('button'); pBtn.onclick = e => wPopTubeTop(e, idx);
+                    pBtn.className = 'px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[10px] font-bold transition';
+                    pBtn.textContent = '退'; footer.appendChild(pBtn);
                 }
                 wrap.appendChild(rim); wrap.appendChild(body); wrap.appendChild(footer);
                 container.appendChild(wrap);
             });
         }
-        function wUpdateUI() {
-            [4, 5, 6].forEach(c => {
-                const btn = document.getElementById(`wCapBtn${c}`);
-                if (btn) btn.className = wTubeCapacity === c ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-            });
-            document.getElementById('wTubeCountBadge').textContent = `${wTubes.length} 瓶`;
-            document.getElementById('wPlaybackPanel').classList.toggle('hidden', !wIsPlaybackMode);
-            document.getElementById('wModeInstruction').classList.toggle('hidden', wIsPlaybackMode);
-            wUpdatePaletteUI(); wUpdateColorStats(); wRenderTubes();
-        }
+
         function wValidateBoard() {
             const counts = {}; let total = 0;
             wTubes.forEach(t => t.forEach(c => { counts[c] = (counts[c] || 0) + 1; total++; }));
-            if (total === 0) return { ok: false, title: '盤面是空的', desc: '請先填入顏色或貼上遊戲截圖後再開始求解。' };
+            if (total === 0) return { ok: false, title: '盤面是空的', desc: '請先填入顏色或貼上遊戲截圖。' };
             const bad = [];
-            Object.entries(counts).forEach(([c, cnt]) => { if (cnt !== wTubeCapacity) bad.push(`${W_COLOR_DEFS[c].name}色有 ${cnt} 格`); });
-            if (bad.length > 0) return { ok: false, title: `顏色數量不符合每瓶 ${wTubeCapacity} 格規則`, desc: `目前 ${bad.join('、')}。每種顏色總數都必須剛好等於 ${wTubeCapacity} 格。` };
-            if (wTubes.length < Object.keys(counts).length) return { ok: false, title: '試管數量不足', desc: '試管總數少於顏色種類數。' };
+            Object.entries(counts).forEach(([c, cnt]) => { if (cnt !== wCapacity) bad.push(`${c}色有 ${cnt} 格`); });
+            if (bad.length > 0) return { ok: false, title: `顏色數量不符合每瓶 ${wCapacity} 格規則`, desc: `目前 ${bad.join('、')}。每種顏色總數必須剛好為 ${wCapacity} 格。` };
             return { ok: true };
         }
+
         class WMinHeap {
             constructor() { this.data = []; }
             push(item) {
@@ -922,24 +872,24 @@
             }
             get size() { return this.data.length; }
         }
+
         function wSolveEngine(initTubes, cap) {
-            const num = initTubes.length, c2i = {}, i2c = [];
+            const numT = initTubes.length, c2i = {}, i2c = [];
             initTubes.forEach(t => t.forEach(c => { if (!(c in c2i)) { c2i[c] = i2c.length; i2c.push(c); } }));
             const start = initTubes.map(t => t.map(c => c2i[c]));
-            const isSolved = st => st.every(t => !t.length || (t.length === cap && t.every(x => x === t[0])));
+            const isSolved = st => st.every(t => t.length === 0 || (t.length === cap && t.every(x => x === t[0])));
             const heur = st => {
                 let h = 0; const seen = new Set();
-                for (let i = 0; i < num; i++) {
+                for (let i = 0; i < numT; i++) {
                     const t = st[i]; if (!t.length) continue;
                     let tr = 0; for (let k = 1; k < t.length; k++) if (t[k] !== t[k - 1]) tr++;
                     h += tr * 2;
-                    if (!tr) { if (seen.has(t[0])) h += 1; else seen.add(t[0]); }
+                    if (!tr) { if (seen.has(t[0])) h++; else seen.add(t[0]); }
                 }
                 return h;
             };
             const enc = st => st.map(t => t.join(',')).sort().join('|');
-            const heap = new WMinHeap(), vis = new Set();
-            vis.add(enc(start));
+            const heap = new WMinHeap(), vis = new Set([enc(start)]);
             heap.push({ state: start, path: [], g: 0, f: heur(start) });
             let exp = 0;
             while (heap.size > 0) {
@@ -947,29 +897,23 @@
                 if (isSolved(cur.state)) return { status: 'solved', steps: cur.path, explored: exp };
                 if (exp >= 1500000) return { status: 'limit', explored: exp };
                 const st = cur.state;
-                for (let i = 0; i < num; i++) {
+                for (let i = 0; i < numT; i++) {
                     const src = st[i]; if (!src.length) continue;
                     const topC = src[src.length - 1]; let cnt = 1;
                     for (let k = src.length - 2; k >= 0; k--) { if (src[k] === topC) cnt++; else break; }
                     if (src.length === cap && cnt === cap) continue;
                     let usedEmpty = false;
-                    for (let j = 0; j < num; j++) {
+                    for (let j = 0; j < numT; j++) {
                         if (i === j) continue;
                         const dst = st[j];
-                        if (!dst.length) {
-                            if (cnt === src.length || usedEmpty) continue;
-                            usedEmpty = true;
-                        } else {
-                            if (dst[dst.length - 1] !== topC || cap - dst.length < cnt) continue;
-                        }
+                        if (!dst.length) { if (cnt === src.length || usedEmpty) continue; usedEmpty = true; }
+                        else { if (dst[dst.length - 1] !== topC || cap - dst.length < cnt) continue; }
                         const nxt = st.slice();
                         nxt[i] = src.slice(0, src.length - cnt);
-                        const nd = dst.slice(); for (let m = 0; m < cnt; m++) nd.push(topC);
-                        nxt[j] = nd;
-                        const key = enc(nxt);
-                        if (!vis.has(key)) {
-                            vis.add(key);
-                            const gN = cur.g + 1;
+                        const nd = dst.slice(); for (let m = 0; m < cnt; m++) nd.push(topC); nxt[j] = nd;
+                        const k = enc(nxt);
+                        if (!vis.has(k)) {
+                            vis.add(k); const gN = cur.g + 1;
                             heap.push({ state: nxt, path: cur.path.concat([{ from: i, to: j, color: i2c[topC], count: cnt }]), g: gN, f: gN + heur(nxt) });
                         }
                     }
@@ -977,6 +921,7 @@
             }
             return { status: 'unsolvable', explored: exp };
         }
+
         function wStartSolving() {
             wStopAutoPlay();
             const chk = wValidateBoard();
@@ -984,72 +929,67 @@
             const btn = document.getElementById('wSolveBtn'); btn.disabled = true;
             setTimeout(() => {
                 try {
-                    const res = wSolveEngine(wTubes, wTubeCapacity);
+                    const res = wSolveEngine(wTubes, wCapacity);
                     if (res.status === 'solved') {
-                        wSolutionSteps = res.steps;
-                        wStateHistory = [wTubes.map(t => t.slice())];
-                        let c = wTubes.map(t => t.slice());
-                        wSolutionSteps.forEach(s => { c = c.map(t => t.slice()); c[s.to].push(...c[s.from].splice(c[s.from].length - s.count, s.count)); wStateHistory.push(c); });
-                        wRenderStepsList(); wIsPlaybackMode = true; wCurrentStepIdx = 0; wUpdatePlaybackUI();
-                        wShowBanner('success', `🎉 成功算出通關解法！共 ${wSolutionSteps.length} 步`, `已搜尋 ${res.explored.toLocaleString()} 個狀態並找出最佳步驟。`);
+                        wSteps = res.steps;
+                        wHistory = [wTubes.map(t => t.slice())];
+                        let cur = wTubes.map(t => t.slice());
+                        wSteps.forEach(s => { cur = cur.map(t => t.slice()); cur[s.to].push(...cur[s.from].splice(cur[s.from].length - s.count, s.count)); wHistory.push(cur); });
+                        wRenderStepsList();
+                        wIsPlayback = true; wStepIdx = 0; wUpdatePlaybackUI();
+                        wShowBanner('success', `🎉 成功算出通關解法！共 ${wSteps.length} 步`, `已搜尋 ${res.explored.toLocaleString()} 個狀態並找出合法步驟。`);
                     } else {
-                        wShowBanner('error', '⚠️ 此盤面無解或達到上限', '建議點擊「＋ 新增空瓶」或檢查顏色是否辨識正確。');
+                        wShowBanner('error', '此盤面無解或達到搜尋上限', '建議點擊「＋ 新增空瓶」或檢查顏色是否正確。');
                     }
                 } finally { btn.disabled = false; }
-            }, 25);
+            }, 30);
         }
+
         function wRenderStepsList() {
-            const con = document.getElementById('wStepsListContainer');
-            document.getElementById('wStepCountBadge').textContent = `共 ${wSolutionSteps.length} 步`;
+            const c = document.getElementById('wStepsListContainer'), b = document.getElementById('wStepCountBadge');
+            b.textContent = `共 ${wSteps.length} 步`; b.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold';
             document.getElementById('wCopyStepsBtn').classList.remove('hidden');
-            con.innerHTML = '';
-            wSolutionSteps.forEach((s, idx) => {
-                const def = W_COLOR_DEFS[s.color];
-                const el = document.createElement('div');
-                el.id = `w-step-row-${idx + 1}`;
-                el.onclick = () => wGoToStep(idx + 1);
-                el.className = 'step-item cursor-pointer rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 px-3 py-2 flex items-center justify-between text-xs transition';
-                el.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center">${idx + 1}</span><span class="font-bold text-slate-100">${s.from + 1} 號瓶 → ${s.to + 1} 號瓶</span></div><span class="px-2 py-0.5 rounded-md font-bold" style="background:${def.bg};color:${def.text};">${def.name}${def.symbol}${s.count > 1 ? ` ×${s.count}` : ''}</span>`;
-                con.appendChild(el);
+            c.innerHTML = '';
+            wSteps.forEach((s, idx) => {
+                const def = W_COLOR_DEFS[s.color], item = document.createElement('div');
+                item.id = `w-step-${idx + 1}`; item.onclick = () => wGoToStep(idx + 1);
+                item.className = 'step-item cursor-pointer rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 px-3 py-2 flex items-center justify-between text-xs transition';
+                item.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center">${idx + 1}</span><span class="font-bold text-slate-100">${s.from + 1} 號瓶 → ${s.to + 1} 號瓶</span></div><span class="px-2 py-0.5 rounded-md font-bold" style="background:${def.bg};color:${def.text};">${def.name}${def.symbol}${s.count > 1 ? ` ×${s.count}` : ''}</span>`;
+                c.appendChild(item);
             });
         }
-        function wExitPlaybackMode() { wStopAutoPlay(); wIsPlaybackMode = false; wUpdateUI(); }
+        function wExitPlaybackMode() { wStopAutoPlay(); wIsPlayback = false; wUpdateUI(); }
         function wUpdatePlaybackUI() {
             wUpdateUI();
-            const tot = wSolutionSteps.length;
-            document.getElementById('wStepProgressText').textContent = wCurrentStepIdx === 0 ? `第 0 / ${tot} 步（初始盤面）` : `第 ${wCurrentStepIdx} / ${tot} 步`;
-            if (wCurrentStepIdx === 0) {
-                document.getElementById('wCurrentStepDesc').textContent = '準備就緒，點擊「下一步」或「自動播放」觀看倒水過程。';
-            } else {
-                const s = wSolutionSteps[wCurrentStepIdx - 1], def = W_COLOR_DEFS[s.color];
+            const tot = wSteps.length;
+            document.getElementById('wStepProgressText').textContent = wStepIdx === 0 ? `第 0 / ${tot} 步（初始盤面）` : `第 ${wStepIdx} / ${tot} 步`;
+            if (wStepIdx === 0) document.getElementById('wCurrentStepDesc').textContent = '準備就緒，點擊「下一步」或「自動播放」觀看倒水過程。';
+            else {
+                const s = wSteps[wStepIdx - 1], def = W_COLOR_DEFS[s.color];
                 document.getElementById('wCurrentStepDesc').innerHTML = `將 <b>${s.from + 1} 號瓶</b> 的 <span class="px-1.5 py-0.5 rounded font-bold" style="background:${def.bg};color:${def.text};">${def.name}${def.symbol}${s.count > 1 ? ` ×${s.count}` : ''}</span> 倒入 <b>${s.to + 1} 號瓶</b>`;
             }
             document.querySelectorAll('#wStepsListContainer .step-item').forEach(el => el.classList.remove('active'));
-            const r = document.getElementById(`w-step-row-${wCurrentStepIdx}`);
-            if (r) { r.classList.add('active'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+            if (wStepIdx > 0) { const row = document.getElementById(`w-step-${wStepIdx}`); if (row) { row.classList.add('active'); row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
         }
-        function wGoToStep(idx) { if (!wIsPlaybackMode && wSolutionSteps.length) wIsPlaybackMode = true; wCurrentStepIdx = Math.max(0, Math.min(wSolutionSteps.length, idx)); wUpdatePlaybackUI(); }
-        function wNextStep() { if (wCurrentStepIdx < wSolutionSteps.length) { wCurrentStepIdx++; wUpdatePlaybackUI(); } else wStopAutoPlay(); }
-        function wPrevStep() { wStopAutoPlay(); if (wCurrentStepIdx > 0) { wCurrentStepIdx--; wUpdatePlaybackUI(); } }
+        function wGoToStep(i) { if (!wIsPlayback && wSteps.length) wIsPlayback = true; wStepIdx = Math.max(0, Math.min(wSteps.length, i)); wUpdatePlaybackUI(); }
+        function wNextStep() { if (wStepIdx < wSteps.length) { wStepIdx++; wUpdatePlaybackUI(); } else wStopAutoPlay(); }
+        function wPrevStep() { wStopAutoPlay(); if (wStepIdx > 0) { wStepIdx--; wUpdatePlaybackUI(); } }
         function wToggleAutoPlay() {
-            if (wAutoPlayTimer) { wStopAutoPlay(); return; }
-            if (wCurrentStepIdx >= wSolutionSteps.length) wCurrentStepIdx = 0;
-            document.getElementById('wAutoPlayBtn').textContent = '⏸️ 暫停播放';
-            wAutoPlayTimer = setInterval(() => { if (wCurrentStepIdx < wSolutionSteps.length) wNextStep(); else wStopAutoPlay(); }, 850);
+            if (wAutoTimer) wStopAutoPlay();
+            else { if (wStepIdx >= wSteps.length) wStepIdx = 0; document.getElementById('wAutoPlayBtn').textContent = '⏸️ 暫停播放'; wAutoTimer = setInterval(() => { if (wStepIdx < wSteps.length) wNextStep(); else wStopAutoPlay(); }, 850); }
         }
-        function wStopAutoPlay() { if (wAutoPlayTimer) { clearInterval(wAutoPlayTimer); wAutoPlayTimer = null; } const b = document.getElementById('wAutoPlayBtn'); if (b) b.textContent = '▶️ 自動播放'; }
+        function wStopAutoPlay() { if (wAutoTimer) { clearInterval(wAutoTimer); wAutoTimer = null; } const b = document.getElementById('wAutoPlayBtn'); if (b) b.textContent = '▶️ 自動播放'; }
         function wCopyStepsText() {
-            if (!wSolutionSteps.length) return;
-            const txt = `倒水排序通關步驟（共 ${wSolutionSteps.length} 步）：\n` + wSolutionSteps.map((s, i) => `${i + 1}. ${s.from + 1} 號瓶 → ${s.to + 1} 號瓶（${W_COLOR_DEFS[s.color].name}${W_COLOR_DEFS[s.color].symbol}${s.count > 1 ? ` ×${s.count}` : ''}）`).join('\n');
+            if (!wSteps.length) return;
+            const txt = `倒水排序通關步驟（共 ${wSteps.length} 步）：\n` + wSteps.map((s, i) => `${i + 1}. ${s.from + 1} 號瓶 → ${s.to + 1} 號瓶（${s.color}${W_COLOR_DEFS[s.color].symbol}${s.count > 1 ? ` ×${s.count}` : ''}）`).join('\n');
             copyPlainText(txt); wShowBanner('success', '已複製步驟清單', '通關步驟文字已複製到剪貼簿！');
         }
         function wShowBanner(type, title, desc) { setBanner('w', type, title, desc); }
         function wHideBanner() { document.getElementById('wStatusBanner').classList.add('hidden'); }
 
-        // 倒水排序截圖辨識
-        function rgbToHsv(r, g, b) {
-            const r1 = r / 255, g1 = g / 255, b1 = b / 255;
-            const max = Math.max(r1, g1, b1), min = Math.min(r1, g1, b1), d = max - min;
+        // 倒水排序離線截圖辨識
+        function wRgbToHsv(r, g, b) {
+            const r1 = r / 255, g1 = g / 255, b1 = b / 255, max = Math.max(r1, g1, b1), min = Math.min(r1, g1, b1), d = max - min;
             let h = 0;
             if (d !== 0) {
                 if (max === r1) h = ((g1 - b1) / d + (g1 < b1 ? 6 : 0)) * 60;
@@ -1059,7 +999,7 @@
             return { h, s: max === 0 ? 0 : (d / max) * 100, v: max * 100 };
         }
         function wMatchLiquidColor(r, g, b) {
-            const { h, s, v } = rgbToHsv(r, g, b);
+            const { h, s, v } = wRgbToHsv(r, g, b);
             if (h >= 196 && h <= 244 && s < 46 && v < 40) return null;
             if (v < 20) return null;
             if (v < 36 && !((h >= 244 && h < 318 && s > 25) || (h >= 14 && h < 38 && s > 35 && v >= 24))) return null;
@@ -1075,92 +1015,76 @@
             if (h >= 240 && h < 315) return '紫';
             return null;
         }
-        function wRecognizeTubesLocally(base64DataUrl) {
+        function wRecognizeLocally(b64) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.onload = () => {
                     try {
-                        const canvas = document.createElement('canvas');
-                        const scale = Math.min(1, 960 / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas'), scale = Math.min(1, 960 / Math.max(img.width, img.height));
                         const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
                         canvas.width = W; canvas.height = H;
                         const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
                         const imgData = ctx.getImageData(0, 0, W, H).data;
-                        const marginX = Math.max(2, Math.round(W * 0.015)), marginY = Math.max(2, Math.round(H * 0.015));
-                        const rowBgLum = new Float32Array(H);
+                        const mX = Math.max(2, Math.round(W * 0.015)), mY = Math.max(2, Math.round(H * 0.015));
+                        const rowBg = new Float32Array(H);
                         for (let y = 0; y < H; y++) {
                             const lums = [];
-                            for (let x = marginX; x < W - marginX; x += 6) {
-                                const i = (y * W + x) * 4;
-                                lums.push(0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2]);
-                            }
-                            lums.sort((a, b) => a - b);
-                            rowBgLum[y] = lums[Math.floor(lums.length * 0.25)] || 30;
+                            for (let x = mX; x < W - mX; x += 6) { const i = (y * W + x) * 4; lums.push(0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2]); }
+                            lums.sort((a, b) => a - b); rowBg[y] = lums[Math.floor(lums.length * 0.25)] || 30;
                         }
-                        const mask = new Uint8Array(W * H), liqMask = new Uint8Array(W * H);
-                        for (let y = marginY; y < H - marginY; y++) {
-                            const bgL = rowBgLum[y];
-                            for (let x = marginX; x < W - marginX; x++) {
-                                const i = (y * W + x) * 4, r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-                                const lum = 0.299 * r + 0.587 * g + 0.114 * b, { s, v } = rgbToHsv(r, g, b);
-                                if ((s > 52 && v > 48) || (s < 34 && v >= 46 && v <= 86 && (lum - bgL > 30))) liqMask[y * W + x] = 1;
-                                if ((s > 45 && v > 42) || (lum - bgL > 26)) mask[y * W + x] = 1;
-                            }
+                        const liqMask = new Uint8Array(W * H), mask = new Uint8Array(W * H);
+                        for (let y = mY; y < H - mY; y++) for (let x = mX; x < W - mX; x++) {
+                            const i = (y * W + x) * 4, r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+                            const lum = 0.299 * r + 0.587 * g + 0.114 * b, { s, v } = wRgbToHsv(r, g, b);
+                            if ((s > 52 && v > 48) || (s < 34 && v >= 46 && v <= 86 && (lum - rowBg[y] > 30))) liqMask[y * W + x] = 1;
+                            if ((s > 45 && v > 42) || (lum - rowBg[y] > 26)) mask[y * W + x] = 1;
                         }
                         const closed = new Uint8Array(liqMask);
-                        for (let y = marginY + 3; y < H - marginY - 3; y++) {
-                            for (let x = marginX; x < W - marginX; x++) {
-                                const p = y * W + x;
-                                if (!liqMask[p] && (liqMask[p - W] || liqMask[p - 2 * W] || liqMask[p - 3 * W]) && (liqMask[p + W] || liqMask[p + 2 * W] || liqMask[p + 3 * W])) closed[p] = 1;
-                            }
+                        for (let y = mY + 3; y < H - mY - 3; y++) for (let x = mX; x < W - mX; x++) {
+                            const p = y * W + x;
+                            if (!liqMask[p] && (liqMask[p - W] || liqMask[p - 2 * W] || liqMask[p - 3 * W]) && (liqMask[p + W] || liqMask[p + 2 * W] || liqMask[p + 3 * W])) closed[p] = 1;
                         }
-                        function extract(tMask, minR) {
+                        function getComps(tMask, minR) {
                             const vis = new Uint8Array(W * H), list = [], q = new Int32Array(W * H);
-                            for (let y = marginY; y < H - marginY; y++) {
-                                for (let x = marginX; x < W - marginX; x++) {
-                                    const sp = y * W + x; if (!tMask[sp] || vis[sp]) continue;
-                                    let hd = 0, tl = 0; q[tl++] = sp; vis[sp] = 1;
-                                    let minX = x, maxX = x, minY = y, maxY = y, area = 0;
-                                    while (hd < tl) {
-                                        const p = q[hd++], py = (p / W) | 0, px = p - py * W; area++;
-                                        if (px < minX) minX = px; if (px > maxX) maxX = px; if (py < minY) minY = py; if (py > maxY) maxY = py;
-                                        const nb = [p - 1, p + 1, p - W, p + W];
-                                        for (let n = 0; n < 4; n++) { const np = nb[n]; if (np >= 0 && np < W * H && tMask[np] && !vis[np]) { vis[np] = 1; q[tl++] = np; } }
-                                    }
-                                    const cw = maxX - minX + 1, ch = maxY - minY + 1;
-                                    if (cw >= W * 0.032 && cw <= W * 0.24 && ch >= H * 0.14 && ch <= H * 0.70 && ch >= cw * 1.35 && area >= cw * ch * minR)
-                                        list.push({ left: minX, right: maxX, top: minY, bottom: maxY, w: cw, h: ch });
+                            for (let y = mY; y < H - mY; y++) for (let x = mX; x < W - mX; x++) {
+                                const sp = y * W + x; if (!tMask[sp] || vis[sp]) continue;
+                                let hd = 0, tl = 0; q[tl++] = sp; vis[sp] = 1;
+                                let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+                                while (hd < tl) {
+                                    const p = q[hd++], py = (p / W) | 0, px = p - py * W; area++;
+                                    if (px < minX) minX = px; if (px > maxX) maxX = px; if (py < minY) minY = py; if (py > maxY) maxY = py;
+                                    [p - 1, p + 1, p - W, p + W].forEach(np => { if (np >= 0 && np < W * H && tMask[np] && !vis[np]) { vis[np] = 1; q[tl++] = np; } });
                                 }
+                                const cw = maxX - minX + 1, ch = maxY - minY + 1;
+                                if (cw >= W * 0.032 && cw <= W * 0.24 && ch >= H * 0.14 && ch <= H * 0.70 && ch >= cw * 1.35 && area >= cw * ch * minR)
+                                    list.push({ left: minX, right: maxX, top: minY, bottom: maxY, w: cw, h: ch });
                             }
                             return list;
                         }
-                        let comps = extract(closed, 0.42);
-                        if (!comps.length) comps = extract(mask, 0.22);
-                        if (!comps.length) throw new Error('未能解析出試管結構，請框選完整試管截圖。');
-
-                        const widths = comps.map(c => c.w).sort((a, b) => a - b);
-                        const heights = comps.map(c => c.h).sort((a, b) => a - b);
-                        const tW = widths[Math.floor(widths.length / 2)], tH = heights[Math.floor(heights.length / 2)];
+                        let comps = getComps(closed, 0.42); if (!comps.length) comps = getComps(mask, 0.22);
+                        if (!comps.length) throw new Error('無法解析出試管結構，請確認截圖包含完整試管區域。');
+                        const ws = comps.map(c => c.w).sort((a, b) => a - b), hs = comps.map(c => c.h).sort((a, b) => a - b);
+                        const tW = ws[ws.length >> 1], tH = hs[hs.length >> 1];
                         comps.sort((a, b) => a.top - b.top);
                         const rows = [];
-                        comps.forEach(c => {
-                            const mr = rows.find(r => Math.abs(r.top - c.top) < tH * 0.45);
-                            if (mr) { mr.items.push(c); mr.top = Math.min(mr.top, c.top); mr.bottom = Math.max(mr.bottom, c.bottom); }
-                            else rows.push({ top: c.top, bottom: c.bottom, items: [c] });
+                        comps.forEach(cp => {
+                            const mr = rows.find(r => Math.abs(r.top - cp.top) < tH * 0.45);
+                            if (mr) { mr.items.push(cp); mr.top = Math.min(mr.top, cp.top); mr.bottom = Math.max(mr.bottom, cp.bottom); }
+                            else rows.push({ top: cp.top, bottom: cp.bottom, items: [cp] });
                         });
                         rows.sort((a, b) => a.top - b.top);
-                        let pitches = [];
+                        const pitches = [];
                         rows.forEach(r => { r.items.sort((a, b) => a.left - b.left); for (let i = 1; i < r.items.length; i++) { const d = r.items[i].left - r.items[i - 1].left; if (d >= tW * 1.15 && d <= tW * 2.15) pitches.push(d); } });
                         pitches.sort((a, b) => a - b);
-                        const pitch = pitches.length ? pitches[Math.floor(pitches.length / 2)] : Math.round(tW * 1.48);
+                        const pitch = pitches.length ? pitches[pitches.length >> 1] : Math.round(tW * 1.48);
 
-                        const layoutHint = document.getElementById('wLayoutHintSelect')?.value || 'auto';
+                        const hint = document.getElementById('wLayoutHintSelect')?.value || 'auto';
                         const allRects = [];
-                        if (layoutHint !== 'auto' && rows.length >= 1) {
-                            const [topN, botN] = layoutHint.split('+').map(Number);
+                        if (hint !== 'auto' && rows.length >= 1) {
+                            const [topN, botN] = hint.split('+').map(Number);
                             const r0 = rows[0]; r0.items.sort((a, b) => a.left - b.left);
                             const rw0 = (topN - 1) * pitch + tW;
-                            let sx0 = r0.items.length ? r0.items[0].left : Math.round((W - rw0) / 2);
+                            const sx0 = r0.items.length ? r0.items[0].left : Math.round((W - rw0) / 2);
                             for (let i = 0; i < topN; i++) { const lx = Math.round(sx0 + i * pitch); allRects.push({ left: lx, right: lx + tW, top: r0.top, bottom: r0.bottom }); }
                             if (botN > 0) {
                                 const r1 = rows[1] || { top: Math.min(H - tH - 2, r0.bottom + Math.round(tH * 0.16)), bottom: Math.min(H - 2, r0.bottom + Math.round(tH * 1.16)) };
@@ -1168,125 +1092,98 @@
                                 for (let i = 0; i < botN; i++) { const lx = Math.round(sx1 + i * pitch); allRects.push({ left: lx, right: lx + tW, top: r1.top, bottom: r1.bottom }); }
                             }
                         } else {
-                            if (rows.length === 1 && rows[0].items.length >= 6 && rows[0].bottom + tH * 0.95 < H) {
-                                const eTop = rows[0].bottom + Math.round(tH * 0.14), eBot = Math.min(H - 2, eTop + tH);
-                                const mL = Math.round((W - tW) / 2);
-                                rows.push({ top: eTop, bottom: eBot, items: [{ left: mL, right: mL + tW, top: eTop, bottom: eBot, w: tW, h: tH }], autoEmpty: true });
-                            }
                             rows.forEach((r, rIdx) => {
                                 r.items.sort((a, b) => a.left - b.left);
-                                const comp = [];
-                                r.items.forEach(c => {
-                                    if (comp.length) {
-                                        const prev = comp[comp.length - 1], gap = c.left - prev.left;
+                                const compRow = [];
+                                r.items.forEach(cur => {
+                                    if (compRow.length) {
+                                        const prev = compRow[compRow.length - 1], gap = cur.left - prev.left;
                                         if (gap >= pitch * 1.72) {
-                                            const mc = Math.round(gap / pitch) - 1;
-                                            for (let m = 1; m <= mc; m++) { const mx = Math.round(prev.left + (gap / (mc + 1)) * m); comp.push({ left: mx, right: mx + tW, top: r.top, bottom: r.bottom }); }
+                                            const miss = Math.round(gap / pitch) - 1;
+                                            for (let m = 1; m <= miss; m++) { const mx = Math.round(prev.left + (gap / (miss + 1)) * m); compRow.push({ left: mx, right: mx + tW, top: r.top, bottom: r.bottom }); }
                                         }
                                     }
-                                    comp.push({ left: c.left, right: c.left + tW, top: r.top, bottom: r.bottom });
+                                    compRow.push({ left: cur.left, right: cur.left + tW, top: r.top, bottom: r.bottom });
                                 });
-                                if (rIdx === 1 && comp.length === 1 && !r.autoEmpty) {
-                                    for (let e = 1; e <= 2; e++) { const ex = Math.round(comp[0].left + pitch * e); comp.push({ left: ex, right: ex + tW, top: r.top, bottom: r.bottom }); }
+                                if (rIdx === 1 && compRow.length === 1) {
+                                    for (let e = 1; e <= 2; e++) { const ex = Math.round(compRow[0].left + pitch * e); compRow.push({ left: ex, right: ex + tW, top: r.top, bottom: r.bottom }); }
                                 }
-                                if (rIdx === 1 && r.items.length === 3 && comp.length === 3 && rows.length === 2) {
-                                    for (let e = 1; e <= 2; e++) { const ex = Math.min(W - tW - 1, Math.round(comp[2].left + pitch * e)); comp.push({ left: ex, right: ex + tW, top: r.top, bottom: r.bottom }); }
-                                }
-                                comp.forEach(x => allRects.push(x));
+                                compRow.forEach(it => allRects.push(it));
                             });
                         }
 
                         function sampleCap(cap) {
                             const topS = [], botS = [];
-                            allRects.forEach(rect => {
-                                const cx = Math.round((rect.left + rect.right) / 2);
-                                let fY = -1, lY = -1;
-                                for (let y = rect.top; y <= rect.bottom; y++) {
-                                    const i = (y * W + cx) * 4, { s, v } = rgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
+                            allRects.forEach(rc => {
+                                const cx = (rc.left + rc.right) >> 1; let fY = -1, lY = -1;
+                                for (let y = rc.top; y <= rc.bottom; y++) {
+                                    const i = (y * W + cx) * 4, { s, v } = wRgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
                                     if ((s > 45 && v > 45) || (s < 34 && v >= 45 && v <= 84)) { if (fY === -1) fY = y; lY = y; }
                                 }
-                                if (fY !== -1 && (lY - fY) > (rect.bottom - rect.top) * 0.65) { topS.push(fY - rect.top); botS.push(lY - rect.top); }
+                                if (fY !== -1 && (lY - fY) > (rc.bottom - rc.top) * 0.65) { topS.push(fY - rc.top); botS.push(lY - rc.top); }
                             });
                             topS.sort((a, b) => a - b); botS.sort((a, b) => a - b);
-                            const relT = topS.length ? topS[Math.floor(topS.length / 2)] : null;
-                            const relB = botS.length ? botS[Math.floor(botS.length / 2)] : null;
-
-                            const parsed = allRects.map(rect => {
-                                const bW = rect.right - rect.left + 1, bH = rect.bottom - rect.top + 1;
-                                const inT = relT !== null ? rect.top + relT : rect.top + bH * 0.08;
-                                const inB = relB !== null ? rect.top + relB : rect.bottom - bH * 0.12;
-                                const sH = (inB - inT) / cap;
-                                let sX = 0, cX = 0;
-                                for (let y = Math.round(inT + sH * 0.2); y <= Math.round(inB - sH * 0.2); y += 3) {
-                                    for (let x = rect.left; x <= rect.right; x++) {
-                                        const i = (y * W + x) * 4, { s, v } = rgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
-                                        if (s > 55 && v > 50) { sX += x; cX++; }
-                                    }
-                                }
-                                const ownCx = cX > 10 ? Math.round(sX / cX) : Math.round((rect.left + rect.right) / 2);
-                                const hSpan = Math.max(2, Math.round(bW * 0.14));
+                            const relT = topS.length ? topS[topS.length >> 1] : null, relB = botS.length ? botS[botS.length >> 1] : null;
+                            const parsed = allRects.map(rc => {
+                                const bW = rc.right - rc.left + 1, bH = rc.bottom - rc.top + 1;
+                                const inT = relT !== null ? rc.top + relT : rc.top + bH * 0.08, inB = relB !== null ? rc.top + relB : rc.bottom - bH * 0.12;
+                                const slH = (inB - inT) / cap, cx = (rc.left + rc.right) >> 1, hSpan = Math.max(2, Math.round(bW * 0.14));
                                 const slots = [], sats = [], vals = [];
                                 for (let s = cap - 1; s >= 0; s--) {
-                                    const oT = s === 0 ? 0.24 : (s === cap - 1 ? 0.12 : 0.32);
-                                    const oB = s === 0 ? 0.46 : (s === cap - 1 ? 0.34 : 0.56);
-                                    const uY = Math.min(H - 2, Math.round(inT + (s + oT) * sH));
-                                    const lY = Math.min(H - 2, Math.round(inT + (s + oB) * sH));
+                                    const oT = s === 0 ? 0.24 : (s === cap - 1 ? 0.12 : 0.32), oB = s === 0 ? 0.46 : (s === cap - 1 ? 0.34 : 0.56);
+                                    const uY = Math.min(H - 2, Math.round(inT + (s + oT) * slH)), lY = Math.min(H - 2, Math.round(inT + (s + oB) * slH));
                                     const sp = (s === 0 || s === cap - 1) ? Math.max(1, Math.round(hSpan * 0.45)) : hSpan;
-                                    const pts = [[ownCx, uY], [ownCx - sp, uY], [ownCx + sp, uY], [ownCx, lY], [ownCx - sp, lY], [ownCx + sp, lY]];
                                     const votes = {};
-                                    pts.forEach(([px, py]) => {
-                                        const x = Math.min(W - 1, Math.max(0, px)), i = (py * W + x) * 4;
-                                        const hsv = rgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
-                                        sats.push(hsv.s); vals.push(hsv.v);
+                                    [[cx, uY], [cx - sp, uY], [cx + sp, uY], [cx, lY], [cx - sp, lY], [cx + sp, lY]].forEach(([px, py]) => {
+                                        const i = (py * W + Math.min(W - 1, Math.max(0, px))) * 4;
+                                        const hsv = wRgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]); sats.push(hsv.s); vals.push(hsv.v);
                                         const k = wMatchLiquidColor(imgData[i], imgData[i + 1], imgData[i + 2]) || 'EMPTY';
                                         votes[k] = (votes[k] || 0) + 1;
                                     });
-                                    let bk = 'EMPTY', bv = 0;
-                                    Object.entries(votes).forEach(([k, v]) => { if (k !== 'EMPTY' && v > bv) { bv = v; bk = k; } });
-                                    if (bk !== 'EMPTY') slots.push(bk);
+                                    let bK = 'EMPTY', bV = 0;
+                                    Object.entries(votes).forEach(([k, v]) => { if (k !== 'EMPTY' && v > bV) { bV = v; bK = k; } });
+                                    if (bK !== 'EMPTY') slots.push(bK);
                                 }
                                 if (sats.length) {
-                                    const avgS = sats.reduce((a, b) => a + b, 0) / sats.length;
-                                    const avgV = vals.reduce((a, b) => a + b, 0) / vals.length;
+                                    const avgS = sats.reduce((a, b) => a + b, 0) / sats.length, avgV = vals.reduce((a, b) => a + b, 0) / vals.length;
                                     if (avgS < 58 && avgV < 60 && slots.every(c => c === '藍' || c === '灰')) return [];
                                 }
                                 return slots;
                             });
-                            const ne = parsed.filter(t => t.length > 0).length, em = parsed.filter(t => t.length === 0).length;
-                            if (ne === 8 && em === 1) parsed.push([]);
-                            else if (ne === 6 && em === 0) parsed.push([], []);
+                            const nonEmpty = parsed.filter(t => t.length > 0).length, empty = parsed.filter(t => t.length === 0).length;
+                            if (nonEmpty === 8 && empty === 1) parsed.push([]);
+                            else if (nonEmpty === 6 && empty === 0) parsed.push([], []);
                             return { cap, tubes: parsed };
                         }
 
                         const capHint = document.getElementById('wCapHintSelect')?.value || 'auto';
-                        const cands = capHint !== 'auto' ? [Number(capHint)] : [4, 5, 6];
+                        const candCaps = capHint !== 'auto' ? [Number(capHint)] : [4, 5, 6];
                         let winner = null, bestSc = Infinity;
-                        for (const ct of cands) {
-                            const r = sampleCap(ct), cnts = {}; let tot = 0;
-                            r.tubes.forEach(t => t.forEach(c => { cnts[c] = (cnts[c] || 0) + 1; tot++; }));
+                        for (const cTest of candCaps) {
+                            const res = sampleCap(cTest), cnts = {}; let tot = 0;
+                            res.tubes.forEach(t => t.forEach(c => { cnts[c] = (cnts[c] || 0) + 1; tot++; }));
                             const ks = Object.keys(cnts); if (!tot || !ks.length) continue;
-                            let pen = 0; ks.forEach(k => pen += Math.abs(cnts[k] - ct));
-                            if (pen === 0) { winner = r; break; }
-                            if (pen / ks.length < bestSc) { bestSc = pen / ks.length; winner = r; }
+                            let pen = 0; ks.forEach(k => pen += Math.abs(cnts[k] - cTest));
+                            if (pen === 0) { winner = res; break; }
+                            if (pen / ks.length < bestSc) { bestSc = pen / ks.length; winner = res; }
                         }
-                        if (!winner) winner = sampleCap(4);
+                        if (!winner) winner = sampleCap(capHint !== 'auto' ? Number(capHint) : 4);
                         resolve({ capacity: winner.cap, tubes: winner.tubes });
                     } catch (e) { reject(e); }
                 };
-                img.src = base64DataUrl;
+                img.src = b64;
             });
         }
         async function wProcessRecognizeImage(b64) {
-            wLastUploadedBase64 = b64;
+            wLastB64 = b64;
             const card = document.getElementById('wVisionStatusCard'), prev = document.getElementById('wVisionPreviewImg');
             card.classList.remove('hidden'); prev.src = b64; prev.classList.remove('hidden');
             document.getElementById('wVisionStatusTitle').textContent = '⏳ 正在自動解析試管與顏色層次...';
             try {
-                const res = await wRecognizeTubesLocally(b64);
-                wStopAutoPlay(); wIsPlaybackMode = false; wTubeCapacity = res.capacity;
-                wTubes = res.tubes.map(t => t.filter(c => W_COLOR_DEFS[c]).slice(0, wTubeCapacity));
-                wSolutionSteps = []; wStateHistory = []; wUpdateUI();
-                document.getElementById('wVisionStatusTitle').textContent = `✅ 辨識完成！共偵測到 ${wTubes.length} 支試管（每瓶 ${wTubeCapacity} 格）`;
+                const res = await wRecognizeLocally(b64);
+                wStopAutoPlay(); wIsPlayback = false; wCapacity = res.capacity; wTubes = res.tubes; wSteps = []; wHistory = [];
+                wUpdateUI();
+                document.getElementById('wVisionStatusTitle').textContent = `✅ 辨識完成！共偵測到 ${wTubes.length} 支試管（每瓶 ${wCapacity} 格）`;
                 const chk = wValidateBoard();
                 if (chk.ok) wStartSolving();
                 else wShowBanner('warning', chk.title, chk.desc);
@@ -1296,7 +1193,7 @@
             }
         }
         function wHandleImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => wProcessRecognizeImage(ev.target.result); r.readAsDataURL(f); e.target.value = ''; }
-        function wReRunLastImage() { if (wLastUploadedBase64) wProcessRecognizeImage(wLastUploadedBase64); }
+        function wReRunLastImage() { if (wLastB64) wProcessRecognizeImage(wLastB64); }
 
         // =====================================================================
         // 模組二：羊駝躲貓貓解題引擎 (Alpaca Hide & Seek)
@@ -1313,161 +1210,156 @@
             { id: 8, name: '洋紅', bg: '#f0b2e8', text: '#54164c', rgb: [240, 178, 232] },
             { id: 9, name: '米灰', bg: '#d4cfc7', text: '#3d3830', rgb: [212, 207, 199] }
         ];
-        let aBoardSize = 7, aRegionGrid = [], aMarkGrid = [], aActiveTool = 'mark', aSelectedBrushId = 0, aShowCoords = true, aLastSolution = [], aLastUploadedBase64 = null;
+        let aSize = 7, aRegions = [], aMarks = [], aTool = 'mark', aBrush = 0, aShowCoords = true, aLastSol = [], aLastB64 = null;
 
         function aLoadPresetLevel5() {
-            aBoardSize = 7;
-            aRegionGrid = [[0,0,0,0,1,2,2],[0,0,0,1,1,1,2],[0,0,3,3,1,4,4],[0,0,0,3,3,3,4],[3,3,3,3,3,6,4],[5,5,3,3,3,6,4],[5,5,5,5,6,6,6]];
-            aMarkGrid = Array.from({ length: 7 }, () => Array(7).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI();
+            aSize = 7;
+            aRegions = [[0,0,0,0,1,2,2],[0,0,0,1,1,1,2],[0,0,3,3,1,4,4],[0,0,0,3,3,3,4],[3,3,3,3,3,6,4],[5,5,3,3,3,6,4],[5,5,5,5,6,6,6]];
+            aMarks = Array.from({ length: 7 }, () => Array(7).fill(0)); aLastSol = []; aHideBanner(); aUpdateAllUI();
         }
         function aLoadPresetLevel6() {
-            aBoardSize = 7;
-            aRegionGrid = [[1,2,2,2,2,2,2],[1,1,2,4,4,2,0],[4,4,4,4,3,3,0],[6,4,3,3,3,3,5],[6,3,3,3,3,3,5],[6,6,3,3,5,5,5],[6,6,6,6,6,5,5]];
-            aMarkGrid = Array.from({ length: 7 }, () => Array(7).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI();
+            aSize = 7;
+            aRegions = [[1,2,2,2,2,2,2],[1,1,2,4,4,2,0],[4,4,4,4,3,3,0],[6,4,3,3,3,3,5],[6,3,3,3,3,3,5],[6,6,3,3,5,5,5],[6,6,6,6,6,5,5]];
+            aMarks = Array.from({ length: 7 }, () => Array(7).fill(0)); aLastSol = []; aHideBanner(); aUpdateAllUI();
         }
         function aLoadPresetLevel18() {
-            aBoardSize = 10;
-            aRegionGrid = [[1,1,1,1,1,2,2,2,5,5],[3,3,1,3,1,0,2,4,5,5],[3,3,3,3,0,0,4,4,5,5],[3,3,3,3,0,0,4,5,5,5],[3,8,3,3,3,0,5,5,6,6],[8,8,3,7,3,3,5,5,6,6],[8,3,3,7,3,3,9,9,6,6],[8,7,7,7,3,3,9,9,6,6],[7,7,7,7,9,9,9,9,9,6],[7,7,7,7,7,7,9,9,6,6]];
-            aMarkGrid = Array.from({ length: 10 }, () => Array(10).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI(); aSolveCurrentBoard();
+            aSize = 10;
+            aRegions = [
+                [1,1,1,1,1,2,2,2,5,5],[3,3,1,3,1,0,2,4,5,5],[3,3,3,3,0,0,4,4,5,5],[3,3,3,3,0,0,4,5,5,5],[3,8,3,3,3,0,5,5,6,6],
+                [8,8,3,7,3,3,5,5,6,6],[8,3,3,7,3,3,9,9,6,6],[8,7,7,7,3,3,9,9,6,6],[7,7,7,7,9,9,9,9,9,6],[7,7,7,7,7,7,9,9,6,6]
+            ];
+            aMarks = Array.from({ length: 10 }, () => Array(10).fill(0)); aLastSol = []; aHideBanner(); aUpdateAllUI(); aSolveCurrentBoard();
         }
-        function aResizeBoard(sz) {
-            aBoardSize = sz;
-            aRegionGrid = Array.from({ length: sz }, (_, r) => Array.from({ length: sz }, () => r % sz));
-            aMarkGrid = Array.from({ length: sz }, () => Array(sz).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI();
-        }
-        function aClearAlpacasOnly() { aMarkGrid = Array.from({ length: aBoardSize }, () => Array(aBoardSize).fill(0)); aLastSolution = []; aRenderBoard(); aRenderSolutionList([]); }
-        function aResetAllBoard() { aResizeBoard(aBoardSize); }
-        function aSelectMarkTool() { aActiveTool = 'mark'; aUpdateToolUI(); }
-        function aSelectBrushColor(id) { aActiveTool = 'brush'; aSelectedBrushId = id; aUpdateToolUI(); }
+        function aResizeBoard(sz) { aSize = sz; aRegions = Array.from({ length: sz }, (_, r) => Array(sz).fill(r % sz)); aMarks = Array.from({ length: sz }, () => Array(sz).fill(0)); aLastSol = []; aHideBanner(); aUpdateAllUI(); }
+        function aClearAlpacasOnly() { aMarks = Array.from({ length: aSize }, () => Array(aSize).fill(0)); aLastSol = []; aRenderBoard(); aRenderSol([]); }
+        function aResetAllBoard() { aResizeBoard(aSize); }
+        function aSelectMarkTool() { aTool = 'mark'; aUpdateToolUI(); }
+        function aSelectBrushColor(id) { aTool = 'brush'; aBrush = id; aUpdateToolUI(); }
         function aToggleShowCoords() { aShowCoords = !aShowCoords; document.getElementById('aCoordBtnLabel').textContent = aShowCoords ? '隱藏格子座標' : '顯示格子座標'; aRenderBoard(); }
         function aHandleCellClick(r, c) {
-            if (aActiveTool === 'brush') { aRegionGrid[r][c] = aSelectedBrushId; aLastSolution = []; aUpdateAllUI(); }
-            else { aMarkGrid[r][c] = (aMarkGrid[r][c] + 1) % 3; aRenderBoard(); }
+            if (aTool === 'brush') { aRegions[r][c] = aBrush; aLastSol = []; aUpdateAllUI(); }
+            else { aMarks[r][c] = (aMarks[r][c] + 1) % 3; aRenderBoard(); }
         }
         function aUpdateToolUI() {
-            const btn = document.getElementById('aToolMarkBtn');
-            btn.className = aActiveTool === 'mark'
+            const mBtn = document.getElementById('aToolMarkBtn');
+            mBtn.className = aTool === 'mark'
                 ? 'py-2 px-3 rounded-xl bg-emerald-600 text-white border border-emerald-400 text-xs font-bold shadow flex items-center justify-center gap-1.5 transition'
                 : 'py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
-            const grid = document.getElementById('aColorBrushGrid'); grid.innerHTML = '';
-            const cnt = Math.max(aBoardSize, 7);
-            for (let i = 0; i < Math.min(A_PALETTE.length, cnt); i++) {
-                const p = A_PALETTE[i], sel = aActiveTool === 'brush' && aSelectedBrushId === p.id;
-                const b = document.createElement('button'); b.onclick = () => aSelectBrushColor(p.id);
-                b.className = `py-2 px-1 rounded-xl text-[11px] font-bold transition transform active:scale-95 ${sel ? 'ring-2 ring-white scale-105 shadow-lg' : 'opacity-85 hover:opacity-100'}`;
-                b.style.backgroundColor = p.bg; b.style.color = p.text; b.textContent = p.name; grid.appendChild(b);
+            const bGrid = document.getElementById('aColorBrushGrid'); bGrid.innerHTML = '';
+            const cnt = Math.min(A_PALETTE.length, Math.max(aSize, 7));
+            for (let i = 0; i < cnt; i++) {
+                const p = A_PALETTE[i], sel = aTool === 'brush' && aBrush === p.id;
+                const btn = document.createElement('button'); btn.onclick = () => aSelectBrushColor(p.id);
+                btn.className = `py-2 px-1 rounded-xl text-[11px] font-bold transition ${sel ? 'ring-2 ring-white scale-105 shadow-lg' : 'opacity-85 hover:opacity-100'}`;
+                btn.style.backgroundColor = p.bg; btn.style.color = p.text; btn.textContent = p.name;
+                bGrid.appendChild(btn);
             }
         }
         function aRenderBoard() {
-            const g = document.getElementById('aBoardGrid');
-            g.style.gridTemplateColumns = `repeat(${aBoardSize}, minmax(0, 1fr))`; g.innerHTML = '';
-            for (let r = 0; r < aBoardSize; r++) {
-                for (let c = 0; c < aBoardSize; c++) {
-                    const regId = aRegionGrid[r][c], pal = A_PALETTE[regId % A_PALETTE.length], mk = aMarkGrid[r][c];
-                    const cell = document.createElement('div');
-                    let bd = '';
-                    if (r === 0 || aRegionGrid[r - 1][c] !== regId) bd += ' region-border-top';
-                    if (r === aBoardSize - 1 || aRegionGrid[r + 1][c] !== regId) bd += ' region-border-bottom';
-                    if (c === 0 || aRegionGrid[r][c - 1] !== regId) bd += ' region-border-left';
-                    if (c === aBoardSize - 1 || aRegionGrid[r][c + 1] !== regId) bd += ' region-border-right';
-                    cell.className = `alpaca-cell ${bd}`; cell.style.backgroundColor = pal.bg; cell.style.color = pal.text;
-                    cell.onclick = () => aHandleCellClick(r, c);
-                    if (aShowCoords) { const sp = document.createElement('span'); sp.className = 'absolute top-1 left-1.5 text-[10px] font-bold opacity-55 leading-none'; sp.textContent = `${r + 1}-${c + 1}`; cell.appendChild(sp); }
-                    if (mk === 1) { const x = document.createElement('span'); x.className = 'text-lg sm:text-xl font-black opacity-45'; x.textContent = '✕'; cell.appendChild(x); }
-                    else if (mk === 2) { const al = document.createElement('span'); al.className = 'alpaca-badge text-2xl sm:text-3xl'; al.textContent = '🦙'; cell.appendChild(al); }
-                    g.appendChild(cell);
-                }
+            const gEl = document.getElementById('aBoardGrid');
+            gEl.style.gridTemplateColumns = `repeat(${aSize}, minmax(0, 1fr))`; gEl.innerHTML = '';
+            for (let r = 0; r < aSize; r++) for (let c = 0; c < aSize; c++) {
+                const reg = aRegions[r][c], pal = A_PALETTE[reg % A_PALETTE.length], mk = aMarks[r][c];
+                const cell = document.createElement('div');
+                let bCls = '';
+                if (r === 0 || aRegions[r - 1][c] !== reg) bCls += ' region-border-top';
+                if (r === aSize - 1 || aRegions[r + 1][c] !== reg) bCls += ' region-border-bottom';
+                if (c === 0 || aRegions[r][c - 1] !== reg) bCls += ' region-border-left';
+                if (c === aSize - 1 || aRegions[r][c + 1] !== reg) bCls += ' region-border-right';
+                cell.className = `alpaca-cell ${bCls}`; cell.style.backgroundColor = pal.bg; cell.style.color = pal.text;
+                cell.onclick = () => aHandleCellClick(r, c);
+                if (aShowCoords) { const sp = document.createElement('span'); sp.className = 'absolute top-1 left-1.5 text-[10px] font-bold opacity-55 leading-none'; sp.textContent = `${r + 1}-${c + 1}`; cell.appendChild(sp); }
+                if (mk === 1) { const x = document.createElement('span'); x.className = 'text-lg sm:text-xl font-black opacity-45'; x.textContent = '✕'; cell.appendChild(x); }
+                else if (mk === 2) { const al = document.createElement('span'); al.className = 'alpaca-badge text-2xl sm:text-3xl'; al.textContent = '🦙'; cell.appendChild(al); }
+                gEl.appendChild(cell);
             }
         }
         function aUpdateAllUI() {
             [5, 6, 7, 8, 9, 10].forEach(sz => {
-                const b = document.getElementById(`aSizeBtn${sz}`);
-                if (b) b.className = aBoardSize === sz ? 'px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow transition' : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                const btn = document.getElementById(`aSizeBtn${sz}`);
+                if (btn) btn.className = aSize === sz ? 'px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow transition' : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
             });
-            const u = new Set(); aRegionGrid.forEach(r => r.forEach(id => u.add(id)));
-            document.getElementById('aRegionCountBadge').textContent = `${u.size} / ${aBoardSize} 個色區`;
-            document.getElementById('aNeededRegionsText').textContent = aBoardSize;
+            const uRegs = new Set(); aRegions.forEach(r => r.forEach(id => uRegs.add(id)));
+            const badge = document.getElementById('aRegionCountBadge');
+            badge.textContent = `${uRegs.size} / ${aSize} 個色區`;
+            badge.className = uRegs.size === aSize ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold' : 'px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold';
+            document.getElementById('aNeededRegionsText').textContent = aSize;
             aUpdateToolUI(); aRenderBoard();
         }
         function aSolveCurrentBoard() {
-            const u = new Set(), cells = {};
-            for (let r = 0; r < aBoardSize; r++) for (let c = 0; c < aBoardSize; c++) { const id = aRegionGrid[r][c]; u.add(id); (cells[id] = cells[id] || []).push([r, c]); }
-            if (u.size !== aBoardSize) { aShowBanner('error', `色區數量不符（目前 ${u.size} 色，需要 ${aBoardSize} 色）`, '請用右側畫筆調整色區後再求解。'); return; }
-            const order = Array.from(u).sort((a, b) => cells[a].length - cells[b].length);
-            const uR = new Uint8Array(aBoardSize), uC = new Uint8Array(aBoardSize), placed = [], sols = [];
+            const uRegs = new Set(), rCells = {};
+            for (let r = 0; r < aSize; r++) for (let c = 0; c < aSize; c++) {
+                const id = aRegions[r][c]; uRegs.add(id);
+                if (!rCells[id]) rCells[id] = []; rCells[id].push([r, c]);
+            }
+            if (uRegs.size !== aSize) { aShowBanner('error', `色區數量不符（目前 ${uRegs.size} 色，需要 ${aSize} 色）`, `${aSize}×${aSize} 棋盤必須剛好有 ${aSize} 個不同顏色區域。`); return; }
+            const ordered = Array.from(uRegs).sort((a, b) => rCells[a].length - rCells[b].length);
+            const uR = new Uint8Array(aSize), uC = new Uint8Array(aSize), placed = [], sols = [];
             function bt(idx) {
                 if (sols.length >= 2) return;
-                if (idx === order.length) { sols.push(placed.map(x => [...x])); return; }
-                const reg = order[idx];
-                for (const [r, c] of cells[reg]) {
-                    if (uR[r] || uC[c]) continue;
+                if (idx === ordered.length) { sols.push(placed.map(x => [...x])); return; }
+                const reg = ordered[idx], cands = rCells[reg];
+                for (let i = 0; i < cands.length; i++) {
+                    const [r, c] = cands[i]; if (uR[r] || uC[c]) continue;
                     let adj = false;
                     for (let p = 0; p < placed.length; p++) if (Math.abs(placed[p][0] - r) <= 1 && Math.abs(placed[p][1] - c) <= 1) { adj = true; break; }
                     if (adj) continue;
-                    uR[r] = 1; uC[c] = 1; placed.push([r, c, reg]); bt(idx + 1); placed.pop(); uR[r] = 0; uC[c] = 0;
+                    uR[r] = uC[c] = 1; placed.push([r, c, reg]); bt(idx + 1); placed.pop(); uR[r] = uC[c] = 0;
                 }
             }
             bt(0);
-            if (!sols.length) { aShowBanner('error', '找不到合法的羊駝擺法', '請檢查棋盤是否有某格顏色辨識或畫錯。'); return; }
-            const sol = sols[0].sort((a, b) => a[0] - b[0]);
-            aLastSolution = sol;
-            aMarkGrid = Array.from({ length: aBoardSize }, () => Array(aBoardSize).fill(1));
-            sol.forEach(([r, c]) => { aMarkGrid[r][c] = 2; });
-            aRenderBoard(); aRenderSolutionList(sol);
-            aShowBanner('success', '🎉 已精準算出唯一通關正解！', `共 ${aBoardSize} 隻羊駝已自動標記在左側棋盤上。`);
+            if (!sols.length) { aShowBanner('error', '找不到合法的羊駝擺法', '請檢查棋盤是否有某格顏色畫錯。'); return; }
+            const sol = sols[0].sort((a, b) => a[0] - b[0]); aLastSol = sol;
+            aMarks = Array.from({ length: aSize }, () => Array(aSize).fill(1));
+            sol.forEach(([r, c]) => { aMarks[r][c] = 2; });
+            aRenderBoard(); aRenderSol(sol);
+            aShowBanner('success', '🎉 已精準算出唯一通關正解！', `共 ${aSize} 隻羊駝已自動標記在左側棋盤上。`);
         }
-        function aRenderSolutionList(sol) {
-            const con = document.getElementById('aSolutionListContainer'), badge = document.getElementById('aSolutionCountBadge'), copyBtn = document.getElementById('aCopyResultBtn');
-            if (!sol || !sol.length) { badge.textContent = '尚未求解'; copyBtn.classList.add('hidden'); return; }
-            badge.textContent = `共 ${sol.length} 隻`; copyBtn.classList.remove('hidden'); con.innerHTML = '';
-            sol.forEach(([r, c, regId], idx) => {
-                const pal = A_PALETTE[regId % A_PALETTE.length];
-                const row = document.createElement('div');
+        function aRenderSol(sol) {
+            const c = document.getElementById('aSolutionListContainer'), b = document.getElementById('aSolutionCountBadge'), cp = document.getElementById('aCopyResultBtn');
+            if (!sol || !sol.length) { b.textContent = '尚未求解'; cp.classList.add('hidden'); return; }
+            b.textContent = `共 ${sol.length} 隻`; b.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold';
+            cp.classList.remove('hidden'); c.innerHTML = '';
+            sol.forEach(([r, cIdx, reg], idx) => {
+                const pal = A_PALETTE[reg % A_PALETTE.length], row = document.createElement('div');
                 row.className = 'rounded-xl bg-slate-950/75 border border-slate-800 px-3 py-2 flex items-center justify-between text-xs';
-                row.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center">${idx + 1}</span><span class="font-bold text-slate-100">第 ${r + 1} 橫排、第 ${c + 1} 直排</span></div><span class="px-2 py-0.5 rounded-md font-bold" style="background:${pal.bg};color:${pal.text};">${pal.name}區 🦙</span>`;
-                con.appendChild(row);
+                row.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center">${idx + 1}</span><span class="font-bold text-slate-100">第 ${r + 1} 橫排、第 ${cIdx + 1} 直排</span></div><span class="px-2 py-0.5 rounded-md font-bold" style="background:${pal.bg};color:${pal.text};">${pal.name}區 🦙</span>`;
+                c.appendChild(row);
             });
         }
         function aCopySolutionCoords() {
-            if (!aLastSolution.length) return;
-            const txt = `🦙 羊駝躲貓貓解答（${aBoardSize}×${aBoardSize}）：\n` + aLastSolution.map(([r, c, regId], i) => `${i + 1}. 第 ${r + 1} 橫排、第 ${c + 1} 直排（${A_PALETTE[regId % A_PALETTE.length].name}區）`).join('\n');
+            if (!aLastSol.length) return;
+            const txt = `🦙 羊駝躲貓貓解答（${aSize}×${aSize}）：\n` + aLastSol.map(([r, c, reg], i) => `${i + 1}. 第 ${r + 1} 橫排、第 ${c + 1} 直排（${A_PALETTE[reg % A_PALETTE.length].name}區）`).join('\n');
             copyPlainText(txt); aShowBanner('success', '已複製座標清單', '所有羊駝擺放座標已複製到剪貼簿！');
         }
         function aShowBanner(type, title, desc) { setBanner('a', type, title, desc); }
         function aHideBanner() { document.getElementById('aStatusBanner').classList.add('hidden'); }
 
-        function aRecognizeBoardLocally(base64DataUrl) {
+        function aRecognizeLocally(b64) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.onload = () => {
                     try {
-                        const canvas = document.createElement('canvas');
-                        const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas'), scale = Math.min(1, 800 / Math.max(img.width, img.height));
                         const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
                         canvas.width = W; canvas.height = H;
                         const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
                         const data = ctx.getImageData(0, 0, W, H).data;
-
                         const isBright = (r, g, b) => {
                             const max = Math.max(r, g, b), min = Math.min(r, g, b), lum = 0.299 * r + 0.587 * g + 0.114 * b;
                             if (min > 236 && (max - min) < 8) return false;
                             return lum > 152 && max > 168 && ((max - min) >= 6 || (lum >= 188 && lum <= 228));
                         };
                         const rowCnt = new Int32Array(H);
-                        for (let y = 0; y < H; y++) {
-                            let c = 0;
-                            for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; }
-                            rowCnt[y] = c;
-                        }
-                        let bSY = 0, bEY = H - 1, bSpan = 0, cS = -1, gap = 0;
+                        for (let y = 0; y < H; y++) { let c = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; } rowCnt[y] = c; }
+                        let bS = 0, bE = H - 1, bSp = 0, cS = -1, gap = 0;
                         for (let y = 0; y < H; y++) {
                             if (rowCnt[y] >= W * 0.24) { if (cS === -1) cS = y; gap = 0; }
-                            else if (cS !== -1) { gap++; if (gap > 12) { const sp = (y - gap) - cS; if (sp > bSpan) { bSpan = sp; bSY = cS; bEY = y - gap; } cS = -1; gap = 0; } }
+                            else if (cS !== -1 && ++gap > 12) { if ((y - gap) - cS > bSp) { bSp = (y - gap) - cS; bS = cS; bE = y - gap; } cS = -1; gap = 0; }
                         }
-                        if (cS !== -1) { const sp = (H - 1 - gap) - cS; if (sp > bSpan) { bSpan = sp; bSY = cS; bEY = H - 1 - gap; } }
-                        if (bSpan < H * 0.25) throw new Error('未能偵測到棋盤色塊區域，請框選完整棋盤截圖。');
-
-                        let minY = bSY, maxY = bEY, minX = W, maxX = 0;
+                        if (cS !== -1 && (H - 1 - gap) - cS > bSp) { bSp = (H - 1 - gap) - cS; bS = cS; bE = H - 1 - gap; }
+                        if (bSp < H * 0.25) throw new Error('未能偵測到棋盤色塊區域，請框選完整方塊棋盤。');
+                        let minY = bS, maxY = bE, minX = W, maxX = 0;
                         const colCnt = new Int32Array(W);
                         for (let x = 0; x < W; x++) { let c = 0; for (let y = minY; y <= maxY; y++) { const i = (y * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; } colCnt[x] = c; }
                         for (let x = 0; x < W; x++) if (colCnt[x] >= (maxY - minY + 1) * 0.35) { minX = x; break; }
@@ -1481,56 +1373,46 @@
                         let N = 7;
                         if (hint !== 'auto') N = Number(hint);
                         else {
-                            const prof = new Float32Array(bW);
-                            for (let dx = 0; dx < bW; dx++) {
-                                let dh = 0;
-                                for (let dy = 0; dy < bH; dy += 2) { const i = ((minY + dy) * W + (minX + dx)) * 4; if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 95) dh++; }
-                                prof[dx] = dh / (bH / 2);
-                            }
                             let val = 0, inV = false;
                             for (let dx = Math.round(bW * 0.05); dx < Math.round(bW * 0.95); dx++) {
-                                if (prof[dx] > 0.45) { if (!inV) { val++; inV = true; } } else inV = false;
+                                let dh = 0; for (let dy = 0; dy < bH; dy += 2) { const i = ((minY + dy) * W + (minX + dx)) * 4; if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 95) dh++; }
+                                if (dh / (bH / 2) > 0.45) { if (!inV) { val++; inV = true; } } else inV = false;
                             }
                             if (val + 1 >= 5 && val + 1 <= 11) N = val + 1;
                         }
-
                         const cW = bW / N, cH = bH / N, grid = Array.from({ length: N }, () => Array(N).fill(0));
-                        for (let r = 0; r < N; r++) {
-                            for (let c = 0; c < N; c++) {
-                                const cx = minX + (c + 0.5) * cW, cy = minY + (r + 0.5) * cH, ox = cW * 0.25, oy = cH * 0.25;
-                                const pts = [[cx - ox, cy - oy], [cx + ox, cy - oy], [cx - ox, cy + oy], [cx + ox, cy + oy]];
-                                let sr = 0, sg = 0, sb = 0;
-                                pts.forEach(([px, py]) => {
-                                    const x = Math.min(W - 1, Math.max(0, Math.round(px))), y = Math.min(H - 1, Math.max(0, Math.round(py))), i = (y * W + x) * 4;
-                                    sr += data[i]; sg += data[i + 1]; sb += data[i + 2];
-                                });
-                                const mr = sr / 4, mg = sg / 4, mb = sb / 4;
-                                let bId = 0, bDist = Infinity;
-                                A_PALETTE.forEach(p => {
-                                    const [pr, pg, pb] = p.rgb;
-                                    const d = Math.hypot(mr - pr, mg - pg, mb - pb, ((mr - mb) - (pr - pb)) * 0.85, ((mg - mb) - (pg - pb)) * 0.65);
-                                    if (d < bDist) { bDist = d; bId = p.id; }
-                                });
-                                grid[r][c] = bId;
-                            }
+                        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                            const cx = minX + (c + 0.5) * cW, cy = minY + (r + 0.5) * cH, ox = cW * 0.25, oy = cH * 0.25;
+                            let sr = 0, sg = 0, sb = 0;
+                            [[cx - ox, cy - oy], [cx + ox, cy - oy], [cx - ox, cy + oy], [cx + ox, cy + oy]].forEach(([px, py]) => {
+                                const i = (Math.min(H - 1, Math.max(0, Math.round(py))) * W + Math.min(W - 1, Math.max(0, Math.round(px)))) * 4;
+                                sr += data[i]; sg += data[i + 1]; sb += data[i + 2];
+                            });
+                            const r0 = sr / 4, g0 = sg / 4, b0 = sb / 4;
+                            let bestId = 0, bestD = Infinity;
+                            A_PALETTE.forEach(p => {
+                                const [pr, pg, pb] = p.rgb;
+                                const d = Math.hypot(r0 - pr, g0 - pg, b0 - pb, ((r0 - b0) - (pr - pb)) * 0.85, ((g0 - b0) - (pg - pb)) * 0.65);
+                                if (d < bestD) { bestD = d; bestId = p.id; }
+                            });
+                            grid[r][c] = bestId;
                         }
                         resolve({ size: N, grid });
                     } catch (e) { reject(e); }
                 };
-                img.src = base64DataUrl;
+                img.src = b64;
             });
         }
         async function aProcessRecognizeImage(b64) {
-            aLastUploadedBase64 = b64;
+            aLastB64 = b64;
             const card = document.getElementById('aVisionStatusCard'), prev = document.getElementById('aVisionPreviewImg');
             card.classList.remove('hidden'); prev.src = b64; prev.classList.remove('hidden');
             document.getElementById('aVisionStatusTitle').textContent = '⏳ 正在解析棋盤網格與色區...';
             try {
-                const res = await aRecognizeBoardLocally(b64);
-                aBoardSize = res.size; aRegionGrid = res.grid;
-                aMarkGrid = Array.from({ length: aBoardSize }, () => Array(aBoardSize).fill(0));
-                aLastSolution = []; aUpdateAllUI();
-                document.getElementById('aVisionStatusTitle').textContent = `✅ 辨識完成！偵測到 ${aBoardSize}×${aBoardSize} 棋盤`;
+                const res = await aRecognizeLocally(b64);
+                aSize = res.size; aRegions = res.grid; aMarks = Array.from({ length: aSize }, () => Array(aSize).fill(0)); aLastSol = [];
+                aUpdateAllUI();
+                document.getElementById('aVisionStatusTitle').textContent = `✅ 辨識完成！偵測到 ${aSize}×${aSize} 棋盤`;
                 aSolveCurrentBoard();
             } catch (err) {
                 document.getElementById('aVisionStatusTitle').textContent = `❌ 辨識失敗：${err.message}`;
@@ -1538,15 +1420,27 @@
             }
         }
         function aHandleImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => aProcessRecognizeImage(ev.target.result); r.readAsDataURL(f); e.target.value = ''; }
-        function aReRunLastImage() { if (aLastUploadedBase64) aProcessRecognizeImage(aLastUploadedBase64); }
+        function aReRunLastImage() { if (aLastB64) aProcessRecognizeImage(aLastB64); }
 
         // =====================================================================
-        // 模組三：數獨解題引擎 (Sudoku 9×9 / 16×16)
+        // 模組三：數獨解題引擎 (Sudoku 4×4 ~ 16×16 全尺寸支援)
         // =====================================================================
-        let sN = 9, sBox = 3, sGiven = [], sSolved = [], sHint = [], sSelR = 0, sSelC = 0, sLastB64 = null, sPendingTens = false, sTensTimer = null;
+        const S_BOX_DIMS = {
+            4: [2, 2],
+            6: [2, 3],
+            8: [2, 4],
+            9: [3, 3],
+            10: [2, 5],
+            12: [3, 4],
+            16: [4, 4]
+        };
+        let sN = 9, sBoxR = 3, sBoxC = 3, sGiven = [], sSolved = [], sHint = [], sSelR = 0, sSelC = 0, sLastB64 = null, sPendingTens = false, sTensTimer = null;
 
         function sInitEmpty(sz) {
-            sN = sz; sBox = Math.sqrt(sz);
+            sN = sz;
+            const dims = S_BOX_DIMS[sz] || [Math.sqrt(sz), Math.sqrt(sz)];
+            sBoxR = dims[0];
+            sBoxC = dims[1];
             sGiven = Array.from({ length: sN }, () => Array(sN).fill(0));
             sSolved = Array.from({ length: sN }, () => Array(sN).fill(0));
             sHint = Array.from({ length: sN }, () => Array(sN).fill(false));
@@ -1579,6 +1473,9 @@
         function sClearSolvedOnly() { sSolved = Array.from({ length: sN }, () => Array(sN).fill(0)); sHint = Array.from({ length: sN }, () => Array(sN).fill(false)); sHideBanner(); sRenderAll(); }
         function sClearEntireBoard() { sInitEmpty(sN); sHideBanner(); sRenderAll(); }
         function sGetCurBoard() { return Array.from({ length: sN }, (_, r) => Array.from({ length: sN }, (_, c) => sGiven[r][c] || sSolved[r][c])); }
+        function sGetBoxIndex(r, c, bR, bC) {
+            return Math.floor(r / bR) * bR + Math.floor(c / bC);
+        }
         function sFindConflicts(b) {
             const cf = Array.from({ length: sN }, () => Array(sN).fill(false));
             for (let r = 0; r < sN; r++) for (let c = 0; c < sN; c++) {
@@ -1587,19 +1484,20 @@
                     if (k !== c && b[r][k] === v) cf[r][c] = cf[r][k] = true;
                     if (k !== r && b[k][c] === v) cf[r][c] = cf[k][c] = true;
                 }
-                const br = Math.floor(r / sBox) * sBox, bc = Math.floor(c / sBox) * sBox;
-                for (let rr = br; rr < br + sBox; rr++) for (let cc = bc; cc < bc + sBox; cc++)
+                const br = Math.floor(r / sBoxR) * sBoxR, bc = Math.floor(c / sBoxC) * sBoxC;
+                for (let rr = br; rr < br + sBoxR; rr++) for (let cc = bc; cc < bc + sBoxC; cc++)
                     if ((rr !== r || cc !== c) && b[rr][cc] === v) cf[r][c] = cf[rr][cc] = true;
             }
             return cf;
         }
         function sSolveEngine(initB) {
-            const sz = initB.length, bx = Math.sqrt(sz), b = initB.map(r => r.slice());
+            const sz = initB.length, dims = S_BOX_DIMS[sz] || [Math.sqrt(sz), Math.sqrt(sz)], bR = dims[0], bC = dims[1];
+            const b = initB.map(r => r.slice());
             const rM = new Uint32Array(sz), cM = new Uint32Array(sz), bM = new Uint32Array(sz), full = ((1 << (sz + 1)) - 2) >>> 0;
             for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
                 const v = b[r][c];
                 if (v) {
-                    const bit = (1 << v) >>> 0, bi = Math.floor(r / bx) * bx + Math.floor(c / bx);
+                    const bit = (1 << v) >>> 0, bi = sGetBoxIndex(r, c, bR, bC);
                     if ((rM[r] & bit) || (cM[c] & bit) || (bM[bi] & bit)) return { status: 'invalid' };
                     rM[r] |= bit; cM[c] |= bit; bM[bi] |= bit;
                 }
@@ -1609,26 +1507,26 @@
             function bt() {
                 if (sols.length >= 2 || abort) return;
                 if (++nodes > 1200000) { abort = true; return; }
-                let bR = -1, bC = -1, bCand = 0, minC = sz + 2;
+                let bR_idx = -1, bC_idx = -1, bCand = 0, minC = sz + 2;
                 for (let r = 0; r < sz; r++) {
                     for (let c = 0; c < sz; c++) {
                         if (b[r][c]) continue;
-                        const bi = Math.floor(r / bx) * bx + Math.floor(c / bx);
+                        const bi = sGetBoxIndex(r, c, bR, bC);
                         const cand = ((~(rM[r] | cM[c] | bM[bi])) & full) >>> 0;
                         if (!cand) return;
                         const cnt = popc(cand);
-                        if (cnt < minC) { minC = cnt; bR = r; bC = c; bCand = cand; if (cnt === 1) break; }
+                        if (cnt < minC) { minC = cnt; bR_idx = r; bC_idx = c; bCand = cand; if (cnt === 1) break; }
                     }
                     if (minC === 1) break;
                 }
-                if (bR === -1) { sols.push(b.map(r => r.slice())); return; }
-                const bi = Math.floor(bR / bx) * bx + Math.floor(bC / bx);
+                if (bR_idx === -1) { sols.push(b.map(r => r.slice())); return; }
+                const bi = sGetBoxIndex(bR_idx, bC_idx, bR, bC);
                 let cb = bCand;
                 while (cb) {
                     const bit = (cb & -cb) >>> 0; cb ^= bit; const d = 31 - Math.clz32(bit);
-                    b[bR][bC] = d; rM[bR] |= bit; cM[bC] |= bit; bM[bi] |= bit;
+                    b[bR_idx][bC_idx] = d; rM[bR_idx] |= bit; cM[bC_idx] |= bit; bM[bi] |= bit;
                     bt();
-                    b[bR][bC] = 0; rM[bR] &= ~bit; cM[bC] &= ~bit; bM[bi] &= ~bit;
+                    b[bR_idx][bC_idx] = 0; rM[bR_idx] &= ~bit; cM[bC_idx] &= ~bit; bM[bi] &= ~bit;
                     if (sols.length >= 2 || abort) return;
                 }
             }
@@ -1664,31 +1562,36 @@
             sGiven[sSelR][sSelC] = num; sSolved[sSelR][sSelC] = 0; sHint[sSelR][sSelC] = false; sRenderAll();
         }
         function sRenderAll() {
-            document.getElementById('sModeBtn9').className = sN === 9 ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
-            document.getElementById('sModeBtn16').className = sN === 16 ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+            [4, 6, 8, 9, 10, 12, 16].forEach(sz => {
+                const btn = document.getElementById(`sModeBtn${sz}`);
+                if (btn) btn.className = sN === sz
+                    ? 'px-2 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow transition'
+                    : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+            });
 
             const bEl = document.getElementById('sSudokuBoard'), wEl = document.getElementById('sBoardWrapper');
-            const maxPx = sN === 16 ? 620 : 500;
+            const maxPx = sN >= 12 ? 620 : 500;
             const availW = wEl && wEl.clientWidth > 100 ? wEl.clientWidth : maxPx;
             const bPx = Math.min(maxPx, availW);
             bEl.style.width = `${bPx}px`; bEl.style.height = `${bPx}px`;
             bEl.style.gridTemplateColumns = `repeat(${sN}, 1fr)`; bEl.style.gridTemplateRows = `repeat(${sN}, 1fr)`;
-            bEl.className = `sudoku-grid ${sN === 16 ? 'size-16' : 'size-9'} mx-auto`;
+            const sizeCls = sN === 16 ? 'size-16' : (sN >= 10 ? 'size-mid' : 'size-9');
+            bEl.className = `sudoku-grid ${sizeCls} mx-auto`;
             bEl.innerHTML = '';
 
             const full = sGetCurBoard(), conf = sFindConflicts(full), selV = full[sSelR][sSelC];
-            const sBR = Math.floor(sSelR / sBox), sBC = Math.floor(sSelC / sBox);
+            const sBI = sGetBoxIndex(sSelR, sSelC, sBoxR, sBoxC);
             let filled = 0; const cnts = Array(sN + 1).fill(0);
 
             for (let r = 0; r < sN; r++) for (let c = 0; c < sN; c++) {
                 const v = full[r][c]; if (v) { filled++; if (v <= sN) cnts[v]++; }
                 const cell = document.createElement('div');
                 let cls = ['sudoku-cell'];
-                if ((c + 1) % sBox === 0 && c !== sN - 1) cls.push('box-right');
+                if ((c + 1) % sBoxC === 0 && c !== sN - 1) cls.push('box-right');
                 if (c === sN - 1) cls.push('no-right');
-                if ((r + 1) % sBox === 0 && r !== sN - 1) cls.push('box-bottom');
+                if ((r + 1) % sBoxR === 0 && r !== sN - 1) cls.push('box-bottom');
                 if (r === sN - 1) cls.push('no-bottom');
-                const sameBox = Math.floor(r / sBox) === sBR && Math.floor(c / sBox) === sBC;
+                const sameBox = sGetBoxIndex(r, c, sBoxR, sBoxC) === sBI;
                 if (conf[r][c]) cls.push('cell-bg-conflict');
                 else if (r === sSelR && c === sSelC) cls.push('cell-bg-selected');
                 else if (selV && v === selV) cls.push('cell-bg-same');
@@ -1703,24 +1606,27 @@
                 }
                 bEl.appendChild(cell);
             }
-            document.getElementById('sFilledCountBadge').textContent = `已填 ${filled} / ${sN * sN} 格`;
+            document.getElementById('sFilledCountBadge').textContent = `已填 ${filled} / ${sN * sN} 格（${sBoxR}×${sBoxC}宮）`;
             document.getElementById('sSelectedCoordBadge').textContent = `選取：第 ${sSelR + 1} 列 第 ${sSelC + 1} 欄`;
             document.getElementById('sKeypadTitle').textContent = `題目數字輸入（1 ~ ${sN}）`;
             document.getElementById('sStatsTitle').textContent = `各數字出現次數統計（每字需 ${sN} 個）`;
+            document.getElementById('sKeyboardHintText').textContent = sN >= 10
+                ? `提示：${sN}×${sN} 模式下，連續按 1 再按 0~${sN - 10} 可快速輸入 10~${sN}（BackSpace / 0 清除）。`
+                : `提示：點選任意格子後，可直接用電腦鍵盤 1~${sN} 或右側數字按鈕修改（BackSpace / 0 清除）。`;
 
             const kp = document.getElementById('sNumberKeypadGrid'); kp.innerHTML = '';
-            kp.className = sN === 16 ? 'grid grid-cols-6 gap-1.5' : 'grid grid-cols-5 gap-2';
+            kp.className = sN >= 10 ? 'grid grid-cols-6 gap-1.5' : 'grid grid-cols-5 gap-2';
             for (let d = 1; d <= sN; d++) {
                 const b = document.createElement('button'); b.onclick = () => sInputNumber(d);
-                b.className = sN === 16 ? 'py-2 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-extrabold text-sm transition shadow' : 'py-3 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-extrabold text-lg transition shadow';
+                b.className = sN >= 10 ? 'py-2 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-extrabold text-sm transition shadow' : 'py-3 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-extrabold text-lg transition shadow';
                 b.textContent = d; kp.appendChild(b);
             }
             const clr = document.createElement('button'); clr.onclick = () => sInputNumber(0);
-            clr.className = sN === 16 ? 'col-span-2 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-xs transition' : 'py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-sm transition';
+            clr.className = sN >= 10 ? 'col-span-2 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-xs transition' : 'py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-sm transition';
             clr.textContent = '清除'; kp.appendChild(clr);
 
             const stG = document.getElementById('sDigitStatsGrid');
-            stG.className = sN === 16 ? 'grid grid-cols-8 gap-1.5 text-center' : 'grid grid-cols-9 gap-1.5 text-center';
+            stG.className = sN >= 10 ? 'grid grid-cols-8 gap-1.5 text-center' : `grid grid-cols-${sN} gap-1.5 text-center`;
             stG.innerHTML = '';
             for (let d = 1; d <= sN; d++) {
                 const c = cnts[d], box = document.createElement('div');
@@ -1731,7 +1637,7 @@
         }
         function sCopyBoardText() {
             const b = sGetCurBoard();
-            const txt = `🔢 數獨解答（${sN}×${sN}）：\n` + b.map(r => r.map(v => String(v || '.').padStart(sN === 16 ? 2 : 1, ' ')).join(' ')).join('\n');
+            const txt = `🔢 數獨解答（${sN}×${sN}）：\n` + b.map(r => r.map(v => String(v || '.').padStart(sN >= 10 ? 2 : 1, ' ')).join(' ')).join('\n');
             copyPlainText(txt); sShowBanner('success', '已複製完整盤面', `${sN}×${sN} 數獨解答文字已複製到剪貼簿！`);
         }
         function sShowBanner(type, title, desc) { setBanner('s', type, title, desc); }
@@ -1787,7 +1693,9 @@
                                 let dh = 0; for (let y = gT; y <= gB; y += 3) { const i = (y * W + x) * 4; if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 210) dh++; }
                                 if (dh >= (bH / 3) * 0.65) { if (!inL) { peaks++; inL = true; } } else inL = false;
                             }
-                            tSz = peaks >= 12 ? 16 : 9;
+                            const est = peaks + 1;
+                            const validSizes = [4, 6, 8, 9, 10, 12, 16];
+                            tSz = validSizes.reduce((prev, curr) => Math.abs(curr - est) < Math.abs(prev - est) ? curr : prev, 9);
                         }
                         const cW = bW / tSz, cH = bH / tSz, grid = Array.from({ length: tSz }, () => Array(tSz).fill(0));
                         const nc = document.createElement('canvas'); nc.width = 20; nc.height = 22; const nctx = nc.getContext('2d');
@@ -1812,9 +1720,9 @@
                             for (let k = 0; k < 440; k++) { vec[k] = nd[k * 4] / 255; nA += vec[k] * vec[k]; }
                             nA = Math.sqrt(nA) || 1;
                             const asp = bxW / bxH; if (asp < 0.42) { grid[r][c] = 1; continue; }
-                            const twoD = tSz === 16 && asp > 0.78;
+                            const twoD = tSz >= 10 && asp > 0.78;
                             let bD = 0, bS = -1;
-                            for (let d = twoD ? 10 : 1; d <= (twoD ? 16 : 9); d++) {
+                            for (let d = twoD ? 10 : 1; d <= (twoD ? tSz : Math.min(9, tSz)); d++) {
                                 if (d === 1 && asp >= 0.46) continue;
                                 const tpl = S_TEMPLATES[d]; let dot = 0, nB = 0;
                                 for (let k = 0; k < 440; k++) { dot += vec[k] * tpl[k]; nB += tpl[k] * tpl[k]; }
@@ -1891,8 +1799,8 @@
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
             if (e.key >= '0' && e.key <= '9') {
                 const digit = Number(e.key);
-                if (sN === 16) {
-                    if (sPendingTens && digit <= 6) { clearTimeout(sTensTimer); sPendingTens = false; sInputNumber(10 + digit); return; }
+                if (sN >= 10) {
+                    if (sPendingTens && digit <= (sN - 10)) { clearTimeout(sTensTimer); sPendingTens = false; sInputNumber(10 + digit); return; }
                     if (digit === 1) { sInputNumber(1); sPendingTens = true; clearTimeout(sTensTimer); sTensTimer = setTimeout(() => { sPendingTens = false; }, 1200); return; }
                 }
                 sPendingTens = false; sInputNumber(digit);
