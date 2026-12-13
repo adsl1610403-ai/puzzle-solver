@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三合一謎題解題小工具（倒水排序 × 羊駝躲貓貓 × 數獨）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+        }
+        /* ===== 1. 倒水排序專屬樣式 ===== */
+        .tube-container {
+            position: relative;
+            width: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            border-top: none;
+            border-bottom-left-radius: 26px;
+            border-bottom-right-radius: 26px;
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.08), 0 8px 18px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column-reverse;
+            overflow: hidden;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .tube-container:hover {
+            transform: translateY(-4px);
+            border-color: #ffffff;
+            box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.14), 0 12px 24px rgba(0, 0, 0, 0.55);
+        }
+        .tube-rim {
+            position: relative;
+            width: 58px;
+            height: 7px;
+            margin: 0 auto;
+            border: 2.5px solid rgba(255, 255, 255, 0.9);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            transition: border-color 0.2s ease;
+        }
+        .tube-wrapper.active-from .tube-container,
+        .tube-wrapper.active-from .tube-rim {
+            border-color: #facc15;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+        }
+        .tube-wrapper.active-from { transform: translateY(-10px); }
+        .tube-wrapper.active-to .tube-container,
+        .tube-wrapper.active-to .tube-rim {
+            border-color: #4ade80;
+            box-shadow: 0 0 18px rgba(74, 222, 128, 0.55);
+        }
+        .tube-glass-shine {
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            width: 4px;
+            bottom: 16px;
+            border-radius: 999px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0.04));
+            pointer-events: none;
+            z-index: 10;
+        }
+        .water-slot {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.14);
+            transition: all 0.25s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+        .water-slot:first-child {
+            border-bottom-left-radius: 22px;
+            border-bottom-right-radius: 22px;
+        }
+        .empty-slot-guide {
+            width: 100%;
+            border-top: 1px dashed rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+        .step-item.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.28), rgba(37, 99, 235, 0.12));
+            border-color: #60a5fa;
+        }
+
+        /* ===== 2. 羊駝躲貓貓專屬樣式 ===== */
+        .alpaca-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), inset 0 -2px 5px rgba(0, 0, 0, 0.22), 0 3px 6px rgba(0, 0, 0, 0.35);
+        }
+        .alpaca-cell:hover {
+            transform: scale(1.04);
+            filter: brightness(1.06);
+            z-index: 10;
+        }
+        .alpaca-badge {
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .region-border-top { border-top: 3px solid rgba(15, 23, 42, 0.72); }
+        .region-border-bottom { border-bottom: 3px solid rgba(15, 23, 42, 0.72); }
+        .region-border-left { border-left: 3px solid rgba(15, 23, 42, 0.72); }
+        .region-border-right { border-right: 3px solid rgba(15, 23, 42, 0.72); }
+
+        /* ===== 3. 數獨專屬樣式 ===== */
+        .sudoku-grid {
+            display: grid;
+            width: 100%;
+            border: 3px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #1e293b;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+        }
+        .sudoku-cell {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            border-right: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+            transition: background-color 0.12s ease, color 0.12s ease;
+            position: relative;
+        }
+        .size-9 .sudoku-cell { font-size: clamp(1.05rem, 3.2vw, 1.55rem); }
+        .size-16 .sudoku-cell { font-size: clamp(0.68rem, 1.8vw, 1.02rem); }
+        .sudoku-cell.box-right { border-right: 2.5px solid #94a3b8; }
+        .sudoku-cell.box-bottom { border-bottom: 2.5px solid #94a3b8; }
+        .sudoku-cell.no-right { border-right: none; }
+        .sudoku-cell.no-bottom { border-bottom: none; }
+        .cell-bg-default { background-color: #0f172a; }
+        .cell-bg-peer { background-color: #17233b; }
+        .cell-bg-same { background-color: #1e3a8a; }
+        .cell-bg-selected { background-color: #2563eb !important; }
+        .cell-bg-conflict { background-color: #7f1d1d !important; }
+        .num-given { color: #f8fafc; font-weight: 800; }
+        .num-solved { color: #38bdf8; font-weight: 700; }
+        .num-hint {
+            color: #34d399;
+            font-weight: 800;
+            animation: popNum 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popNum {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.75); }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <div class="max-w-7xl mx-auto space-y-5">
+        <!-- 頂部三合一整合導覽列 -->
+        <nav class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-2xl flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-emerald-500 to-blue-600 flex items-center justify-center text-xl shadow-lg">🧩</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">三合一謎題解題工作站</span>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">離線免 Key・單檔整合版</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-400">支援 <kbd class="px-1 py-0.5 bg-slate-800 rounded text-slate-200">Win+Shift+S</kbd> 截圖後直接按 <kbd class="px-1 py-0.5 bg-slate-800 rounded text-slate-200">Ctrl+V</kbd> 貼上自動辨識！</p>
+                </div>
+            </div>
+
+            <!-- 三大工具切換按鈕組 -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                <button id="mainTabWater" onclick="switchMainTool('water')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <span>🧪</span>
+                    <span>倒水排序</span>
+                </button>
+                <button id="mainTabAlpaca" onclick="switchMainTool('alpaca')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <span>🦙</span>
+                    <span>羊駝躲貓貓</span>
+                </button>
+                <button id="mainTabSudoku" onclick="switchMainTool('sudoku')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <span>🔢</span>
+                    <span>數獨 9×9/16×16</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- 分頁一：倒水排序謎題解題小工具                                          -->
+        <!-- ===================================================================== -->
+        <div id="sectionWater" class="space-y-5">
+            <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-2xl">🧪</span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">倒水排序謎題解題小工具</h1>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v3.4 離線辨識＋高速 A*</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">支援 4 / 5 / 6 格容量切換、完整 12 色防色差符號，並內建免 API Key 本地截圖辨識與步驟動畫演示。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="wCycleDisplayMode()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>🏷️</span>
+                        <span id="wDisplayModeLabel">顯示：顏色＋符號</span>
+                    </button>
+                    <button onclick="wLoadPreset10Colors()" class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-semibold transition">
+                        🧪 載入10色關卡
+                    </button>
+                    <button onclick="wLoadPreset9Colors()" class="px-3.5 py-2 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-500/30 text-xs sm:text-sm font-semibold transition">
+                        🧬 載入9色關卡
+                    </button>
+                </div>
+            </header>
+
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-xl shrink-0">📷</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-base sm:text-lg font-bold text-white">截圖自動辨識（免手動點選！）</h2>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">⚡ 內建離線像素引擎</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">上傳遊戲畫面，或直接按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Win+Shift+S</kbd> 截圖後按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Ctrl+V</kbd> 貼上即可自動辨識！</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" id="wScreenshotInput" accept="image/*" class="hidden" onchange="wHandleImageUpload(event)">
+                        <button onclick="document.getElementById('wScreenshotInput').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
+                            <span>🖼️</span>
+                            <span>選擇截圖自動辨識</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-amber-200">
+                    <span>💡 <b>截圖小技巧</b>：</span>
+                    <span>① 遊戲中請<b>不要勾選</b>右下角的「顯示色塊符號」</span>
+                    <span>② 若圖片辨識出問題，可直接在下方「📐 試管排版」手動選擇瓶子數量</span>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                    <span class="text-slate-400">📐 試管排版：</span>
+                    <select id="wLayoutHintSelect" onchange="wReRunLastImage()" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                        <option value="auto" selected>自動偵測排數與瓶數</option>
+                        <optgroup label="── 單排關卡（5～7瓶） ──">
+                            <option value="5+0">單排 5 瓶（共5瓶）</option>
+                            <option value="6+0">單排 6 瓶（共6瓶）</option>
+                            <option value="7+0">單排 7 瓶（共7瓶）</option>
+                        </optgroup>
+                        <optgroup label="── 總數 8 瓶 ──">
+                            <option value="7+1">上排 7 瓶 ＋ 下排 1 瓶（共8瓶）</option>
+                            <option value="6+2">上排 6 瓶 ＋ 下排 2 瓶（共8瓶）</option>
+                        </optgroup>
+                        <optgroup label="── 總數 9 瓶 ──">
+                            <option value="7+2">上排 7 瓶 ＋ 下排 2 瓶（共9瓶）</option>
+                            <option value="6+3">上排 6 瓶 ＋ 下排 3 瓶（共9瓶）</option>
+                            <option value="5+4">上排 5 瓶 ＋ 下排 4 瓶（共9瓶）</option>
+                            <option value="8+1">上排 8 瓶 ＋ 下排 1 瓶（共9瓶）</option>
+                        </optgroup>
+                        <optgroup label="── 總數 10 瓶 ──">
+                            <option value="7+3">上排 7 瓶 ＋ 下排 3 瓶（共10瓶）</option>
+                            <option value="8+2">上排 8 瓶 ＋ 下排 2 瓶（共10瓶）</option>
+                            <option value="6+4">上排 6 瓶 ＋ 下排 4 瓶（共10瓶）</option>
+                            <option value="5+5">上排 5 瓶 ＋ 下排 5 瓶（共10瓶）</option>
+                        </optgroup>
+                        <optgroup label="── 總數 11～12 瓶 ──">
+                            <option value="8+3">上排 8 瓶 ＋ 下排 3 瓶（共11瓶）</option>
+                            <option value="7+4">上排 7 瓶 ＋ 下排 4 瓶（共11瓶）</option>
+                            <option value="7+5">上排 7 瓶 ＋ 下排 5 瓶（共12瓶）</option>
+                            <option value="6+6">上排 6 瓶 ＋ 下排 6 瓶（共12瓶）</option>
+                        </optgroup>
+                    </select>
+                    <span class="text-slate-400 ml-1">📏 每瓶格數：</span>
+                    <select id="wCapHintSelect" onchange="wReRunLastImage()" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                        <option value="auto" selected>自動偵測（4 / 5 / 6 格）</option>
+                        <option value="4">指定每瓶 4 格</option>
+                        <option value="5">指定每瓶 5 格</option>
+                        <option value="6">指定每瓶 6 格</option>
+                    </select>
+                </div>
+
+                <div id="wVisionStatusCard" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center gap-3">
+                    <img id="wVisionPreviewImg" src="" alt="截圖預覽" class="w-16 h-12 object-cover rounded-lg border border-slate-700 shrink-0 hidden">
+                    <div class="min-w-0 flex-1">
+                        <div id="wVisionStatusTitle" class="text-xs sm:text-sm font-semibold text-slate-200">正在分析圖片...</div>
+                        <div id="wVisionStatusDesc" class="text-xs text-slate-400 mt-0.5 truncate">辨識完成後將自動更新下方盤面並開始計算最佳解法</div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="wStatusBanner" class="hidden rounded-2xl p-4 border flex items-start justify-between gap-3 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <span id="wStatusIcon" class="text-xl mt-0.5">ℹ️</span>
+                    <div>
+                        <h3 id="wStatusTitle" class="font-bold text-sm sm:text-base">提示標題</h3>
+                        <p id="wStatusDesc" class="text-xs sm:text-sm opacity-90 mt-0.5 leading-relaxed">提示詳細說明</p>
+                    </div>
+                </div>
+                <button onclick="wHideBanner()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-300">每瓶容量：</span>
+                            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                                <button id="wCapBtn4" onclick="wSetCapacity(4)" class="px-3 py-1 rounded-lg text-xs font-bold transition">4 格</button>
+                                <button id="wCapBtn5" onclick="wSetCapacity(5)" class="px-3 py-1 rounded-lg text-xs font-bold transition">5 格</button>
+                                <button id="wCapBtn6" onclick="wSetCapacity(6)" class="px-3 py-1 rounded-lg text-xs font-bold transition">6 格</button>
+                            </div>
+                            <span id="wTubeCountBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">10 瓶</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="wAddEmptyTube()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">＋ 新增空瓶</button>
+                            <button onclick="wRemoveLastTube()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">－ 刪除最後一瓶</button>
+                            <button onclick="wClearAllTubes()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">🗑️ 全部清空</button>
+                        </div>
+                    </div>
+
+                    <div id="wModeInstruction" class="rounded-xl bg-slate-950/80 border border-slate-800/90 px-3.5 py-2.5 text-xs text-slate-300">
+                        💡 <b>編輯模式</b>：先在右側選取顏色，再點擊試管由下往上填入；點擊「退」可移除頂層。
+                    </div>
+
+                    <div id="wPlaybackPanel" class="hidden rounded-xl bg-indigo-950/40 border border-indigo-500/30 p-3.5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-bold">步驟演示</span>
+                                <span id="wStepProgressText" class="text-xs sm:text-sm font-bold text-white">第 0 / 0 步（初始盤面）</span>
+                            </div>
+                            <button onclick="wExitPlaybackMode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">✏️ 返回編輯盤面</button>
+                        </div>
+                        <div id="wCurrentStepDesc" class="text-xs sm:text-sm text-indigo-200 font-medium bg-slate-950/70 rounded-lg px-3 py-2 border border-indigo-500/20">
+                            準備就緒，點擊「下一步」或「自動播放」觀看倒水過程。
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="wGoToStep(0)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">⏮️ 重置</button>
+                            <button onclick="wPrevStep()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">◀ 上一步</button>
+                            <button onclick="wNextStep()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow transition">下一步 ▶</button>
+                            <button id="wAutoPlayBtn" onclick="wToggleAutoPlay()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow transition">▶️ 自動播放</button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-950/75 border border-slate-800/80 p-4 sm:p-6 min-h-[290px] flex items-center justify-center">
+                        <div id="wTubesContainer" class="flex flex-wrap items-end justify-center gap-x-4 gap-y-6 w-full"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2"><span>🎨</span><span>色盤選擇器（12 色擴充版）</span></h2>
+                            <span class="text-xs text-slate-400">點選顏色後點擊試管填入</span>
+                        </div>
+                        <div id="wPaletteGrid" class="grid grid-cols-4 gap-2"></div>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <div class="text-xs text-slate-300">目前選取：<span id="wSelectedColorLabel" class="font-bold text-white">藍 (▲)</span></div>
+                            <button id="wEraserBtn" onclick="wSelectEraser()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">🧹 橡皮擦模式</button>
+                        </div>
+                        <div id="wColorStatsBar" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80"></div>
+                        <button id="wSolveBtn" onclick="wStartSolving()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                            <span>🚀</span><span>開始計算最佳解法</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2"><span>📋</span><span>通關步驟清單</span></h2>
+                                <span id="wStepCountBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-xs font-semibold">尚未求解</span>
+                            </div>
+                            <button id="wCopyStepsBtn" onclick="wCopyStepsText()" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">📋 複製步驟</button>
+                        </div>
+                        <div id="wStepsListContainer" class="max-h-[340px] overflow-y-auto pr-1 space-y-1.5">
+                            <div class="py-10 text-center space-y-2"><div class="text-2xl">🧭</div><p class="text-xs text-slate-400">可直接使用上方「截圖自動辨識」，或直接點擊求解</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- 分頁二：羊駝躲貓貓解題小工具                                            -->
+        <!-- ===================================================================== -->
+        <div id="sectionAlpaca" class="hidden space-y-5">
+            <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-2xl">🦙</span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">羊駝躲貓貓解題小工具</h1>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v1.0 離線截圖辨識＋秒算唯一解</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">規則：每色 1 隻、每橫排 1 隻、每直排 1 隻、且任兩隻不能相鄰（含斜角）。支援截圖貼上自動辨識！</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="aLoadPresetLevel5()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition">🦙 第 5 關範例 (7×7)</button>
+                    <button onclick="aLoadPresetLevel6()" class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-semibold transition">🧩 第 6 關範例 (7×7)</button>
+                    <button onclick="aLoadPresetLevel18()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition">🏆 第 18 關範例 (10×10)</button>
+                </div>
+            </header>
+
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">📷</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-base sm:text-lg font-bold text-white">截圖自動辨識（免手動塗色！）</h2>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">⚡ 內建色塊網格解析引擎</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">框選遊戲盤面（<kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Win+Shift+S</kbd>）後直接按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Ctrl+V</kbd> 貼上，或上傳圖片即可自動辨識並解題！</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="aGridHintSelect" onchange="aReRunLastImage()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 font-medium focus:outline-none focus:border-emerald-500">
+                            <option value="auto" selected>📐 自動偵測格數 (N×N)</option>
+                            <option value="5">指定 5 × 5</option>
+                            <option value="6">指定 6 × 6</option>
+                            <option value="7">指定 7 × 7</option>
+                            <option value="8">指定 8 × 8</option>
+                            <option value="9">指定 9 × 9</option>
+                            <option value="10">指定 10 × 10</option>
+                        </select>
+                        <input type="file" id="aScreenshotInput" accept="image/*" class="hidden" onchange="aHandleImageUpload(event)">
+                        <button onclick="document.getElementById('aScreenshotInput').click()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/25 transition flex items-center gap-1.5">
+                            <span>🖼️</span><span>選擇截圖自動辨識</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="aVisionStatusCard" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center gap-3">
+                    <img id="aVisionPreviewImg" src="" alt="截圖預覽" class="w-14 h-14 object-cover rounded-lg border border-slate-700 shrink-0 hidden">
+                    <div class="min-w-0 flex-1">
+                        <div id="aVisionStatusTitle" class="text-xs sm:text-sm font-semibold text-slate-200">正在分析盤面...</div>
+                        <div id="aVisionStatusDesc" class="text-xs text-slate-400 mt-0.5 truncate">辨識完成後將自動重建色塊並標出羊駝位置</div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="aStatusBanner" class="hidden rounded-2xl p-4 border flex items-start justify-between gap-3 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <span id="aStatusIcon" class="text-xl mt-0.5">ℹ️</span>
+                    <div>
+                        <h3 id="aStatusTitle" class="font-bold text-sm sm:text-base">提示標題</h3>
+                        <p id="aStatusDesc" class="text-xs sm:text-sm opacity-90 mt-0.5 leading-relaxed">提示詳細說明</p>
+                    </div>
+                </div>
+                <button onclick="aHideBanner()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-300">棋盤大小：</span>
+                            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                                <button onclick="aResizeBoard(5)" id="aSizeBtn5" class="px-2 py-1 rounded-lg text-xs font-bold transition">5×5</button>
+                                <button onclick="aResizeBoard(6)" id="aSizeBtn6" class="px-2 py-1 rounded-lg text-xs font-bold transition">6×6</button>
+                                <button onclick="aResizeBoard(7)" id="aSizeBtn7" class="px-2 py-1 rounded-lg text-xs font-bold transition">7×7</button>
+                                <button onclick="aResizeBoard(8)" id="aSizeBtn8" class="px-2 py-1 rounded-lg text-xs font-bold transition">8×8</button>
+                                <button onclick="aResizeBoard(9)" id="aSizeBtn9" class="px-2 py-1 rounded-lg text-xs font-bold transition">9×9</button>
+                                <button onclick="aResizeBoard(10)" id="aSizeBtn10" class="px-2 py-1 rounded-lg text-xs font-bold transition">10×10</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="aClearAlpacasOnly()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">🧹 清除羊駝與叉號</button>
+                            <button onclick="aResetAllBoard()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">🗑️ 重置棋盤</button>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 sm:p-6 flex items-center justify-center">
+                        <div id="aBoardGrid" class="grid gap-1.5 w-full max-w-[460px]"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2"><span>🎨</span><span>色區畫筆與手動標記</span></h2>
+                            <span id="aRegionCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold">7 個色區</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="aToolMarkBtn" onclick="aSelectMarkTool()" class="py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <span>🦙</span><span>手動測試（點擊循環 ✕/🦙）</span>
+                            </button>
+                            <button onclick="aToggleShowCoords()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <span>🔢</span><span id="aCoordBtnLabel">隱藏格子座標</span>
+                            </button>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400 mb-2">點選下方色區畫筆後，點擊左側格子塗色（需剛好 <b id="aNeededRegionsText" class="text-slate-200">7</b> 種顏色）：</div>
+                            <div id="aColorBrushGrid" class="grid grid-cols-5 gap-2"></div>
+                        </div>
+                        <button onclick="aSolveCurrentBoard()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/30 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                            <span>🚀</span><span>一鍵算出羊駝正確位置</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2"><span>📍</span><span>羊駝擺放座標清單</span></h2>
+                                <span id="aSolutionCountBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-xs font-semibold">尚未求解</span>
+                            </div>
+                            <button id="aCopyResultBtn" onclick="aCopySolutionCoords()" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">📋 複製座標</button>
+                        </div>
+                        <div id="aSolutionListContainer" class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
+                            <div class="py-8 text-center space-y-1.5"><div class="text-2xl">🦙</div><p class="text-xs text-slate-400">貼上遊戲截圖或點擊「一鍵算出羊駝正確位置」</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- 分頁三：數獨解題小工具（支援 9×9 與 16×16）                              -->
+        <!-- ===================================================================== -->
+        <div id="sectionSudoku" class="hidden space-y-5">
+            <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-2xl">🔢</span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">數獨解題小工具</h1>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">v2.0 支援 9×9 與 16×16</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">支援手機／電腦截圖貼上自動辨識 9×9（1~9）與 16×16（1~16）十六宮格數獨、一鍵秒解與單格提示。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                        <button id="sModeBtn9" onclick="sSwitchBoardSize(9)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">9×9 標準</button>
+                        <button id="sModeBtn16" onclick="sSwitchBoardSize(16)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">16×16 十六宮格</button>
+                    </div>
+                    <button onclick="sLoadExpertScreenshotPreset()" class="px-3 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 text-xs font-semibold transition">📱 9×9 專家範例</button>
+                    <button onclick="sLoadPreset16x16()" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-semibold transition">🧩 16×16 範例</button>
+                    <button onclick="sClearSolvedOnly()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">🧹 清除答案</button>
+                    <button onclick="sClearEntireBoard()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">🗑️ 全部清空</button>
+                </div>
+            </header>
+
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-xl shrink-0">📷</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-base sm:text-lg font-bold text-white">截圖自動辨識（支援 9×9 與 16×16）</h2>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">⚡ 內建兩位數（10~16）與網格解析引擎</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">上傳截圖或按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Win+Shift+S</kbd> 框選後按 <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-800 border border-slate-700 rounded text-slate-200">Ctrl+V</kbd> 貼上即可自動辨識並求解！</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="sVisionSizeHint" onchange="sReRunLastImage()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 font-medium focus:outline-none focus:border-blue-500">
+                            <option value="auto" selected>📐 自動偵測 9×9 / 16×16</option>
+                            <option value="9">指定 9 × 9</option>
+                            <option value="16">指定 16 × 16</option>
+                        </select>
+                        <input type="file" id="sScreenshotInput" accept="image/*" class="hidden" onchange="sHandleImageUpload(event)">
+                        <button onclick="document.getElementById('sScreenshotInput').click()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
+                            <span>🖼️</span><span>選擇截圖自動辨識</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="sVisionStatusCard" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center gap-3">
+                    <img id="sVisionPreviewImg" src="" alt="截圖預覽" class="w-12 h-16 object-cover rounded-lg border border-slate-700 shrink-0 hidden">
+                    <div class="min-w-0 flex-1">
+                        <div id="sVisionStatusTitle" class="text-xs sm:text-sm font-semibold text-slate-200">正在解析數獨網格...</div>
+                        <div id="sVisionStatusDesc" class="text-xs text-slate-400 mt-0.5 truncate">辨識完成後將自動填入題目並計算唯一解</div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="sStatusBanner" class="hidden rounded-2xl p-4 border flex items-start justify-between gap-3 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <span id="sStatusIcon" class="text-xl mt-0.5">ℹ️</span>
+                    <div>
+                        <h3 id="sStatusTitle" class="font-bold text-sm sm:text-base">提示標題</h3>
+                        <p id="sStatusDesc" class="text-xs sm:text-sm opacity-90 mt-0.5 leading-relaxed">提示詳細說明</p>
+                    </div>
+                </div>
+                <button onclick="sHideBanner()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white inline-block"></span> 題目原字</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-400 inline-block"></span> 自動求解</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-400 inline-block"></span> 單格提示</span>
+                        </div>
+                        <span id="sFilledCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">已填 25 / 81 格</span>
+                    </div>
+                    <div id="sBoardWrapper" class="w-full">
+                        <div id="sSudokuBoard" class="sudoku-grid size-9 mx-auto"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
+                        <span id="sKeyboardHintText">提示：點選任意格子後，可直接用電腦鍵盤 1~9 或右側數字按鈕修改（BackSpace / 0 清除）。</span>
+                        <span>支援方向鍵移動選取格</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2"><span>⌨️</span><span id="sKeypadTitle">題目數字輸入（1 ~ 9）</span></h2>
+                            <span id="sSelectedCoordBadge" class="text-xs text-slate-400">選取：第 1 列 第 1 欄</span>
+                        </div>
+                        <div id="sNumberKeypadGrid" class="grid grid-cols-5 gap-2"></div>
+                        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+                            <button id="sSolveAllBtn" onclick="sSolveAllSudoku()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/30 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                                <span>🚀</span><span>一鍵秒算完整答案</span>
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="sRevealSingleHint()" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                                    <span>💡</span><span>單格提示（揭曉 1 格）</span>
+                                </button>
+                                <button onclick="sCopyBoardText()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                                    <span>📋</span><span>複製完整解答</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                        <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2"><span>📊</span><span id="sStatsTitle">各數字出現次數統計（每字需 9 個）</span></h2>
+                        <div id="sDigitStatsGrid" class="grid grid-cols-9 gap-1.5 text-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 全域分頁導覽控制（water / alpaca / sudoku）
+        // =====================================================================
+        let activeMainTool = 'water';
+
+        function switchMainTool(tool) {
+            activeMainTool = tool;
+            const sections = {
+                water: document.getElementById('sectionWater'),
+                alpaca: document.getElementById('sectionAlpaca'),
+                sudoku: document.getElementById('sectionSudoku')
+            };
+            const tabs = {
+                water: document.getElementById('mainTabWater'),
+                alpaca: document.getElementById('mainTabAlpaca'),
+                sudoku: document.getElementById('mainTabSudoku')
+            };
+            const activeStyles = {
+                water: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-lg transition flex items-center justify-center gap-1.5',
+                alpaca: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-lg transition flex items-center justify-center gap-1.5',
+                sudoku: 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-lg transition flex items-center justify-center gap-1.5'
+            };
+            const inactiveStyle = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-900 transition flex items-center justify-center gap-1.5';
+
+            Object.keys(sections).forEach(k => {
+                if (k === tool) {
+                    sections[k].classList.remove('hidden');
+                    tabs[k].className = activeStyles[k];
+                } else {
+                    sections[k].classList.add('hidden');
+                    tabs[k].className = inactiveStyle;
+                }
+            });
+
+            if (tool === 'sudoku') sRenderAll();
+            if (tool === 'alpaca') aUpdateAllUI();
+            if (tool === 'water') wUpdateUI();
+        }
+
+        // =====================================================================
+        // 模組一：倒水排序謎題引擎 (Water Sort)
+        // =====================================================================
+        const W_COLOR_DEFS = {
+            '紅': { name: '紅', symbol: '●', bg: '#dc2626', text: '#ffffff' },
+            '藍': { name: '藍', symbol: '▲', bg: '#2563eb', text: '#ffffff' },
+            '橘': { name: '橘', symbol: '✚', bg: '#ea580c', text: '#ffffff' },
+            '綠': { name: '綠', symbol: '■', bg: '#16a34a', text: '#ffffff' },
+            '紫': { name: '紫', symbol: '★', bg: '#9333ea', text: '#ffffff' },
+            '黃': { name: '黃', symbol: '◆', bg: '#eab308', text: '#1e293b' },
+            '粉': { name: '粉', symbol: '♥', bg: '#ec4899', text: '#ffffff' },
+            '棕': { name: '棕', symbol: '◐', bg: '#78350f', text: '#ffffff' },
+            '青': { name: '青', symbol: '✿', bg: '#0891b2', text: '#ffffff' },
+            '灰': { name: '灰', symbol: '▼', bg: '#64748b', text: '#ffffff' },
+            '淺綠': { name: '淺綠', symbol: '✦', bg: '#84cc16', text: '#1e293b' },
+            '深藍': { name: '深藍', symbol: '⬟', bg: '#1e3a8a', text: '#ffffff' }
+        };
+        const W_COLOR_KEYS = Object.keys(W_COLOR_DEFS);
+
+        let wTubeCapacity = 4;
+        let wTubes = [
+            ['紫', '藍', '黃', '黃'], ['粉', '黃', '紅', '紅'],
+            ['粉', '青', '橘', '綠'], ['橘', '綠', '藍', '橘'],
+            ['紫', '青', '綠', '藍'], ['綠', '紫', '橘', '青'],
+            ['青', '紅', '藍', '粉'], ['紫', '黃', '粉', '紅'],
+            [], []
+        ];
+        let wSelectedColor = '藍';
+        let wIsEraserMode = false;
+        let wDisplayMode = 0;
+        let wIsPlaybackMode = false;
+        let wSolutionSteps = [];
+        let wStateHistory = [];
+        let wCurrentStepIdx = 0;
+        let wAutoPlayTimer = null;
+        let wLastUploadedBase64 = null;
+
+        function wLoadPreset10Colors() {
+            wStopAutoPlay(); wIsPlaybackMode = false; wTubeCapacity = 5;
+            wTubes = [
+                ['粉', '棕', '青', '灰', '黃'], ['紫', '粉', '藍', '藍', '紫'],
+                ['藍', '棕', '紅', '綠', '紫'], ['粉', '青', '黃', '灰', '黃'],
+                ['橘', '粉', '紅', '紅', '青'], ['灰', '橘', '綠', '灰', '紫'],
+                ['綠', '青', '粉', '黃', '棕'], ['綠', '紫', '藍', '紅', '紅'],
+                ['橘', '棕', '青', '橘', '棕'], ['橘', '黃', '灰', '藍', '綠'],
+                [], []
+            ];
+            wSolutionSteps = []; wStateHistory = []; wHideBanner(); wUpdateUI();
+        }
+        function wLoadPreset9Colors() {
+            wStopAutoPlay(); wIsPlaybackMode = false; wTubeCapacity = 5;
+            wTubes = [
+                ['棕', '橘', '紫', '紅', '綠'], ['黃', '粉', '棕', '紫', '紫'],
+                ['綠', '橘', '黃', '青', '紅'], ['藍', '綠', '紅', '紅', '粉'],
+                ['黃', '青', '粉', '藍', '橘'], ['紫', '棕', '粉', '粉', '橘'],
+                ['綠', '青', '紅', '黃', '藍'], ['綠', '青', '橘', '青', '藍'],
+                ['棕', '紫', '棕', '黃', '藍'], [], []
+            ];
+            wSolutionSteps = []; wStateHistory = []; wHideBanner(); wUpdateUI();
+        }
+        function wSetCapacity(cap) {
+            if (wIsPlaybackMode) wExitPlaybackMode();
+            wTubeCapacity = cap; wTubes = wTubes.map(t => t.slice(0, wTubeCapacity)); wSolutionSteps = []; wUpdateUI();
+        }
+        function wAddEmptyTube() {
+            if (wIsPlaybackMode) wExitPlaybackMode();
+            if (wTubes.length >= 18) return;
+            wTubes.push([]); wSolutionSteps = []; wUpdateUI();
+        }
+        function wRemoveLastTube() {
+            if (wIsPlaybackMode) wExitPlaybackMode();
+            if (wTubes.length <= 2) return;
+            wTubes.pop(); wSolutionSteps = []; wUpdateUI();
+        }
+        function wClearAllTubes() {
+            if (wIsPlaybackMode) wExitPlaybackMode();
+            wTubes = wTubes.map(() => []); wSolutionSteps = []; wHideBanner(); wUpdateUI();
+        }
+        function wCycleDisplayMode() {
+            wDisplayMode = (wDisplayMode + 1) % 3;
+            const labels = ['顯示：顏色＋符號', '顯示：僅顏色文字', '顯示：僅防色差符號'];
+            document.getElementById('wDisplayModeLabel').textContent = labels[wDisplayMode];
+            wUpdateUI();
+        }
+        function wSelectColor(k) { wIsEraserMode = false; wSelectedColor = k; wUpdatePaletteUI(); }
+        function wSelectEraser() { wIsEraserMode = true; wUpdatePaletteUI(); }
+        function wHandleTubeClick(idx) {
+            if (wIsPlaybackMode) return;
+            if (wIsEraserMode) {
+                if (wTubes[idx].length > 0) { wTubes[idx].pop(); wSolutionSteps = []; wUpdateUI(); }
+                return;
+            }
+            if (wTubes[idx].length >= wTubeCapacity) {
+                wShowBanner('warning', `${idx + 1} 號瓶已滿`, `每瓶最多只能裝 ${wTubeCapacity} 格顏色。`);
+                return;
+            }
+            wTubes[idx].push(wSelectedColor); wSolutionSteps = []; wUpdateUI();
+        }
+        function wPopTubeTop(e, idx) {
+            e.stopPropagation();
+            if (wIsPlaybackMode) return;
+            if (wTubes[idx].length > 0) { wTubes[idx].pop(); wSolutionSteps = []; wUpdateUI(); }
+        }
+        function wUpdatePaletteUI() {
+            const grid = document.getElementById('wPaletteGrid');
+            grid.innerHTML = '';
+            W_COLOR_KEYS.forEach(key => {
+                const def = W_COLOR_DEFS[key];
+                const isSel = !wIsEraserMode && wSelectedColor === key;
+                const btn = document.createElement('button');
+                btn.onclick = () => wSelectColor(key);
+                btn.className = `py-2 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 transition transform active:scale-95 ${isSel ? 'ring-2 ring-white scale-[1.03] shadow-lg' : 'opacity-85 hover:opacity-100'}`;
+                btn.style.backgroundColor = def.bg; btn.style.color = def.text;
+                btn.innerHTML = `<span>${def.name}</span><span>${def.symbol}</span>`;
+                grid.appendChild(btn);
+            });
+            const eraserBtn = document.getElementById('wEraserBtn');
+            const labelEl = document.getElementById('wSelectedColorLabel');
+            if (wIsEraserMode) {
+                eraserBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 border border-amber-400 text-xs font-bold shadow transition';
+                labelEl.textContent = '🧹 橡皮擦（點擊試管移除頂層）';
+            } else {
+                eraserBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition';
+                const def = W_COLOR_DEFS[wSelectedColor];
+                labelEl.textContent = `${def.name} (${def.symbol})`;
+            }
+        }
+        function wUpdateColorStats() {
+            const counts = {};
+            wTubes.forEach(t => t.forEach(c => { counts[c] = (counts[c] || 0) + 1; }));
+            const bar = document.getElementById('wColorStatsBar');
+            bar.innerHTML = '';
+            const keys = Object.keys(counts);
+            if (keys.length === 0) { bar.innerHTML = '<span class="text-xs text-slate-500">目前盤面為空</span>'; return; }
+            keys.forEach(k => {
+                const def = W_COLOR_DEFS[k]; const cnt = counts[k]; const isOk = cnt === wTubeCapacity;
+                const badge = document.createElement('span');
+                badge.className = `px-2 py-0.5 rounded-md text-[11px] font-semibold border ${isOk ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}`;
+                badge.textContent = `${k}${def.symbol}: ${cnt}/${wTubeCapacity}`;
+                bar.appendChild(badge);
+            });
+        }
+        function wRenderTubes() {
+            const container = document.getElementById('wTubesContainer');
+            container.innerHTML = '';
+            const cur = wIsPlaybackMode && wStateHistory[wCurrentStepIdx] ? wStateHistory[wCurrentStepIdx] : wTubes;
+            const act = wIsPlaybackMode && wCurrentStepIdx > 0 ? wSolutionSteps[wCurrentStepIdx - 1] : null;
+            const slotH = wTubeCapacity === 4 ? 38 : (wTubeCapacity === 5 ? 32 : 27);
+            const totH = slotH * wTubeCapacity + 8;
+
+            cur.forEach((tube, idx) => {
+                const wrap = document.createElement('div');
+                let hl = act ? (act.from === idx ? 'active-from' : (act.to === idx ? 'active-to' : '')) : '';
+                wrap.className = `tube-wrapper flex flex-col items-center gap-2 transition-transform duration-200 ${hl}`;
+                const rim = document.createElement('div'); rim.className = 'tube-rim';
+                const body = document.createElement('div'); body.className = 'tube-container'; body.style.height = `${totH}px`;
+                body.onclick = () => wHandleTubeClick(idx);
+                const shine = document.createElement('div'); shine.className = 'tube-glass-shine'; body.appendChild(shine);
+
+                for (let s = 0; s < wTubeCapacity; s++) {
+                    if (s < tube.length) {
+                        const def = W_COLOR_DEFS[tube[s]];
+                        const slot = document.createElement('div'); slot.className = 'water-slot';
+                        slot.style.height = `${slotH}px`; slot.style.backgroundColor = def.bg; slot.style.color = def.text;
+                        slot.textContent = wDisplayMode === 0 ? `${def.name}${def.symbol}` : (wDisplayMode === 1 ? def.name : def.symbol);
+                        body.appendChild(slot);
+                    } else {
+                        const empty = document.createElement('div'); empty.className = 'empty-slot-guide'; empty.style.height = `${slotH}px`;
+                        body.appendChild(empty);
+                    }
+                }
+                const footer = document.createElement('div'); footer.className = 'flex items-center gap-1';
+                const num = document.createElement('span'); num.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-bold';
+                num.textContent = `${idx + 1}號`; footer.appendChild(num);
+                if (!wIsPlaybackMode) {
+                    const pop = document.createElement('button');
+                    pop.onclick = (e) => wPopTubeTop(e, idx);
+                    pop.className = 'px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[10px] font-bold transition';
+                    pop.textContent = '退'; footer.appendChild(pop);
+                }
+                wrap.appendChild(rim); wrap.appendChild(body); wrap.appendChild(footer);
+                container.appendChild(wrap);
+            });
+        }
+        function wUpdateUI() {
+            [4, 5, 6].forEach(c => {
+                const btn = document.getElementById(`wCapBtn${c}`);
+                if (btn) btn.className = wTubeCapacity === c ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+            });
+            document.getElementById('wTubeCountBadge').textContent = `${wTubes.length} 瓶`;
+            document.getElementById('wPlaybackPanel').classList.toggle('hidden', !wIsPlaybackMode);
+            document.getElementById('wModeInstruction').classList.toggle('hidden', wIsPlaybackMode);
+            wUpdatePaletteUI(); wUpdateColorStats(); wRenderTubes();
+        }
+        function wValidateBoard() {
+            const counts = {}; let total = 0;
+            wTubes.forEach(t => t.forEach(c => { counts[c] = (counts[c] || 0) + 1; total++; }));
+            if (total === 0) return { ok: false, title: '盤面是空的', desc: '請先填入顏色或貼上遊戲截圖後再開始求解。' };
+            const bad = [];
+            Object.entries(counts).forEach(([c, cnt]) => { if (cnt !== wTubeCapacity) bad.push(`${W_COLOR_DEFS[c].name}色有 ${cnt} 格`); });
+            if (bad.length > 0) return { ok: false, title: `顏色數量不符合每瓶 ${wTubeCapacity} 格規則`, desc: `目前 ${bad.join('、')}。每種顏色總數都必須剛好等於 ${wTubeCapacity} 格。` };
+            if (wTubes.length < Object.keys(counts).length) return { ok: false, title: '試管數量不足', desc: '試管總數少於顏色種類數。' };
+            return { ok: true };
+        }
+        class WMinHeap {
+            constructor() { this.data = []; }
+            push(item) {
+                this.data.push(item); let i = this.data.length - 1;
+                while (i > 0) { const p = (i - 1) >> 1; if (this.data[p].f <= this.data[i].f) break; [this.data[p], this.data[i]] = [this.data[i], this.data[p]]; i = p; }
+            }
+            pop() {
+                if (!this.data.length) return null;
+                const top = this.data[0], last = this.data.pop();
+                if (this.data.length) {
+                    this.data[0] = last; let i = 0, n = this.data.length;
+                    while (true) {
+                        let sm = i, l = (i << 1) + 1, r = l + 1;
+                        if (l < n && this.data[l].f < this.data[sm].f) sm = l;
+                        if (r < n && this.data[r].f < this.data[sm].f) sm = r;
+                        if (sm === i) break;
+                        [this.data[i], this.data[sm]] = [this.data[sm], this.data[i]]; i = sm;
+                    }
+                }
+                return top;
+            }
+            get size() { return this.data.length; }
+        }
+        function wSolveEngine(initTubes, cap) {
+            const num = initTubes.length, c2i = {}, i2c = [];
+            initTubes.forEach(t => t.forEach(c => { if (!(c in c2i)) { c2i[c] = i2c.length; i2c.push(c); } }));
+            const start = initTubes.map(t => t.map(c => c2i[c]));
+            const isSolved = st => st.every(t => !t.length || (t.length === cap && t.every(x => x === t[0])));
+            const heur = st => {
+                let h = 0; const seen = new Set();
+                for (let i = 0; i < num; i++) {
+                    const t = st[i]; if (!t.length) continue;
+                    let tr = 0; for (let k = 1; k < t.length; k++) if (t[k] !== t[k - 1]) tr++;
+                    h += tr * 2;
+                    if (!tr) { if (seen.has(t[0])) h += 1; else seen.add(t[0]); }
+                }
+                return h;
+            };
+            const enc = st => st.map(t => t.join(',')).sort().join('|');
+            const heap = new WMinHeap(), vis = new Set();
+            vis.add(enc(start));
+            heap.push({ state: start, path: [], g: 0, f: heur(start) });
+            let exp = 0;
+            while (heap.size > 0) {
+                const cur = heap.pop(); exp++;
+                if (isSolved(cur.state)) return { status: 'solved', steps: cur.path, explored: exp };
+                if (exp >= 1500000) return { status: 'limit', explored: exp };
+                const st = cur.state;
+                for (let i = 0; i < num; i++) {
+                    const src = st[i]; if (!src.length) continue;
+                    const topC = src[src.length - 1]; let cnt = 1;
+                    for (let k = src.length - 2; k >= 0; k--) { if (src[k] === topC) cnt++; else break; }
+                    if (src.length === cap && cnt === cap) continue;
+                    let usedEmpty = false;
+                    for (let j = 0; j < num; j++) {
+                        if (i === j) continue;
+                        const dst = st[j];
+                        if (!dst.length) {
+                            if (cnt === src.length || usedEmpty) continue;
+                            usedEmpty = true;
+                        } else {
+                            if (dst[dst.length - 1] !== topC || cap - dst.length < cnt) continue;
+                        }
+                        const nxt = st.slice();
+                        nxt[i] = src.slice(0, src.length - cnt);
+                        const nd = dst.slice(); for (let m = 0; m < cnt; m++) nd.push(topC);
+                        nxt[j] = nd;
+                        const key = enc(nxt);
+                        if (!vis.has(key)) {
+                            vis.add(key);
+                            const gN = cur.g + 1;
+                            heap.push({ state: nxt, path: cur.path.concat([{ from: i, to: j, color: i2c[topC], count: cnt }]), g: gN, f: gN + heur(nxt) });
+                        }
+                    }
+                }
+            }
+            return { status: 'unsolvable', explored: exp };
+        }
+        function wStartSolving() {
+            wStopAutoPlay();
+            const chk = wValidateBoard();
+            if (!chk.ok) { wShowBanner('error', chk.title, chk.desc); return; }
+            const btn = document.getElementById('wSolveBtn'); btn.disabled = true;
+            setTimeout(() => {
+                try {
+                    const res = wSolveEngine(wTubes, wTubeCapacity);
+                    if (res.status === 'solved') {
+                        wSolutionSteps = res.steps;
+                        wStateHistory = [wTubes.map(t => t.slice())];
+                        let c = wTubes.map(t => t.slice());
+                        wSolutionSteps.forEach(s => { c = c.map(t => t.slice()); c[s.to].push(...c[s.from].splice(c[s.from].length - s.count, s.count)); wStateHistory.push(c); });
+                        wRenderStepsList(); wIsPlaybackMode = true; wCurrentStepIdx = 0; wUpdatePlaybackUI();
+                        wShowBanner('success', `🎉 成功算出通關解法！共 ${wSolutionSteps.length} 步`, `已搜尋 ${res.explored.toLocaleString()} 個狀態並找出最佳步驟。`);
+                    } else {
+                        wShowBanner('error', '⚠️ 此盤面無解或達到上限', '建議點擊「＋ 新增空瓶」或檢查顏色是否辨識正確。');
+                    }
+                } finally { btn.disabled = false; }
+            }, 25);
+        }
+        function wRenderStepsList() {
+            const con = document.getElementById('wStepsListContainer');
+            document.getElementById('wStepCountBadge').textContent = `共 ${wSolutionSteps.length} 步`;
+            document.getElementById('wCopyStepsBtn').classList.remove('hidden');
+            con.innerHTML = '';
+            wSolutionSteps.forEach((s, idx) => {
+                const def = W_COLOR_DEFS[s.color];
+                const el = document.createElement('div');
+                el.id = `w-step-row-${idx + 1}`;
+                el.onclick = () => wGoToStep(idx + 1);
+                el.className = 'step-item cursor-pointer rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 px-3 py-2 flex items-center justify-between text-xs transition';
+                el.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center">${idx + 1}</span><span class="font-bold text-slate-100">${s.from + 1} 號瓶 → ${s.to + 1} 號瓶</span></div><span class="px-2 py-0.5 rounded-md font-bold" style="background:${def.bg};color:${def.text};">${def.name}${def.symbol}${s.count > 1 ? ` ×${s.count}` : ''}</span>`;
+                con.appendChild(el);
+            });
+        }
+        function wExitPlaybackMode() { wStopAutoPlay(); wIsPlaybackMode = false; wUpdateUI(); }
+        function wUpdatePlaybackUI() {
+            wUpdateUI();
+            const tot = wSolutionSteps.length;
+            document.getElementById('wStepProgressText').textContent = wCurrentStepIdx === 0 ? `第 0 / ${tot} 步（初始盤面）` : `第 ${wCurrentStepIdx} / ${tot} 步`;
+            if (wCurrentStepIdx === 0) {
+                document.getElementById('wCurrentStepDesc').textContent = '準備就緒，點擊「下一步」或「自動播放」觀看倒水過程。';
+            } else {
+                const s = wSolutionSteps[wCurrentStepIdx - 1], def = W_COLOR_DEFS[s.color];
+                document.getElementById('wCurrentStepDesc').innerHTML = `將 <b>${s.from + 1} 號瓶</b> 的 <span class="px-1.5 py-0.5 rounded font-bold" style="background:${def.bg};color:${def.text};">${def.name}${def.symbol}${s.count > 1 ? ` ×${s.count}` : ''}</span> 倒入 <b>${s.to + 1} 號瓶</b>`;
+            }
+            document.querySelectorAll('#wStepsListContainer .step-item').forEach(el => el.classList.remove('active'));
+            const r = document.getElementById(`w-step-row-${wCurrentStepIdx}`);
+            if (r) { r.classList.add('active'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        }
+        function wGoToStep(idx) { if (!wIsPlaybackMode && wSolutionSteps.length) wIsPlaybackMode = true; wCurrentStepIdx = Math.max(0, Math.min(wSolutionSteps.length, idx)); wUpdatePlaybackUI(); }
+        function wNextStep() { if (wCurrentStepIdx < wSolutionSteps.length) { wCurrentStepIdx++; wUpdatePlaybackUI(); } else wStopAutoPlay(); }
+        function wPrevStep() { wStopAutoPlay(); if (wCurrentStepIdx > 0) { wCurrentStepIdx--; wUpdatePlaybackUI(); } }
+        function wToggleAutoPlay() {
+            if (wAutoPlayTimer) { wStopAutoPlay(); return; }
+            if (wCurrentStepIdx >= wSolutionSteps.length) wCurrentStepIdx = 0;
+            document.getElementById('wAutoPlayBtn').textContent = '⏸️ 暫停播放';
+            wAutoPlayTimer = setInterval(() => { if (wCurrentStepIdx < wSolutionSteps.length) wNextStep(); else wStopAutoPlay(); }, 850);
+        }
+        function wStopAutoPlay() { if (wAutoPlayTimer) { clearInterval(wAutoPlayTimer); wAutoPlayTimer = null; } const b = document.getElementById('wAutoPlayBtn'); if (b) b.textContent = '▶️ 自動播放'; }
+        function wCopyStepsText() {
+            if (!wSolutionSteps.length) return;
+            const txt = `倒水排序通關步驟（共 ${wSolutionSteps.length} 步）：\n` + wSolutionSteps.map((s, i) => `${i + 1}. ${s.from + 1} 號瓶 → ${s.to + 1} 號瓶（${W_COLOR_DEFS[s.color].name}${W_COLOR_DEFS[s.color].symbol}${s.count > 1 ? ` ×${s.count}` : ''}）`).join('\n');
+            copyPlainText(txt); wShowBanner('success', '已複製步驟清單', '通關步驟文字已複製到剪貼簿！');
+        }
+        function wShowBanner(type, title, desc) { setBanner('w', type, title, desc); }
+        function wHideBanner() { document.getElementById('wStatusBanner').classList.add('hidden'); }
+
+        // 倒水排序截圖辨識
+        function rgbToHsv(r, g, b) {
+            const r1 = r / 255, g1 = g / 255, b1 = b / 255;
+            const max = Math.max(r1, g1, b1), min = Math.min(r1, g1, b1), d = max - min;
+            let h = 0;
+            if (d !== 0) {
+                if (max === r1) h = ((g1 - b1) / d + (g1 < b1 ? 6 : 0)) * 60;
+                else if (max === g1) h = ((b1 - r1) / d + 2) * 60;
+                else h = ((r1 - g1) / d + 4) * 60;
+            }
+            return { h, s: max === 0 ? 0 : (d / max) * 100, v: max * 100 };
+        }
+        function wMatchLiquidColor(r, g, b) {
+            const { h, s, v } = rgbToHsv(r, g, b);
+            if (h >= 196 && h <= 244 && s < 46 && v < 40) return null;
+            if (v < 20) return null;
+            if (v < 36 && !((h >= 244 && h < 318 && s > 25) || (h >= 14 && h < 38 && s > 35 && v >= 24))) return null;
+            if (s < 34 && v >= 38 && v <= 86) return '灰';
+            if (h >= 315) { if (h < 346 && s < 78 && v > 62) return '粉'; if (h < 336 || v < 74) return '紫'; return '紅'; }
+            if (h < 14) { if (v < 74) return '紫'; return (s < 72 && v > 66) ? '粉' : '紅'; }
+            if (h >= 14 && h < 34) return (v < 58) ? '棕' : '橘';
+            if (h >= 34 && h < 66) return (h < 37 && v < 74) ? '橘' : '黃';
+            if (h >= 66 && h < 105) return '淺綠';
+            if (h >= 105 && h < 162) return '綠';
+            if (h >= 162 && h < 196) return '青';
+            if (h >= 196 && h < 240) return '藍';
+            if (h >= 240 && h < 315) return '紫';
+            return null;
+        }
+        function wRecognizeTubesLocally(base64DataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const scale = Math.min(1, 960 / Math.max(img.width, img.height));
+                        const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
+                        canvas.width = W; canvas.height = H;
+                        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+                        const imgData = ctx.getImageData(0, 0, W, H).data;
+                        const marginX = Math.max(2, Math.round(W * 0.015)), marginY = Math.max(2, Math.round(H * 0.015));
+                        const rowBgLum = new Float32Array(H);
+                        for (let y = 0; y < H; y++) {
+                            const lums = [];
+                            for (let x = marginX; x < W - marginX; x += 6) {
+                                const i = (y * W + x) * 4;
+                                lums.push(0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2]);
+                            }
+                            lums.sort((a, b) => a - b);
+                            rowBgLum[y] = lums[Math.floor(lums.length * 0.25)] || 30;
+                        }
+                        const mask = new Uint8Array(W * H), liqMask = new Uint8Array(W * H);
+                        for (let y = marginY; y < H - marginY; y++) {
+                            const bgL = rowBgLum[y];
+                            for (let x = marginX; x < W - marginX; x++) {
+                                const i = (y * W + x) * 4, r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+                                const lum = 0.299 * r + 0.587 * g + 0.114 * b, { s, v } = rgbToHsv(r, g, b);
+                                if ((s > 52 && v > 48) || (s < 34 && v >= 46 && v <= 86 && (lum - bgL > 30))) liqMask[y * W + x] = 1;
+                                if ((s > 45 && v > 42) || (lum - bgL > 26)) mask[y * W + x] = 1;
+                            }
+                        }
+                        const closed = new Uint8Array(liqMask);
+                        for (let y = marginY + 3; y < H - marginY - 3; y++) {
+                            for (let x = marginX; x < W - marginX; x++) {
+                                const p = y * W + x;
+                                if (!liqMask[p] && (liqMask[p - W] || liqMask[p - 2 * W] || liqMask[p - 3 * W]) && (liqMask[p + W] || liqMask[p + 2 * W] || liqMask[p + 3 * W])) closed[p] = 1;
+                            }
+                        }
+                        function extract(tMask, minR) {
+                            const vis = new Uint8Array(W * H), list = [], q = new Int32Array(W * H);
+                            for (let y = marginY; y < H - marginY; y++) {
+                                for (let x = marginX; x < W - marginX; x++) {
+                                    const sp = y * W + x; if (!tMask[sp] || vis[sp]) continue;
+                                    let hd = 0, tl = 0; q[tl++] = sp; vis[sp] = 1;
+                                    let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+                                    while (hd < tl) {
+                                        const p = q[hd++], py = (p / W) | 0, px = p - py * W; area++;
+                                        if (px < minX) minX = px; if (px > maxX) maxX = px; if (py < minY) minY = py; if (py > maxY) maxY = py;
+                                        const nb = [p - 1, p + 1, p - W, p + W];
+                                        for (let n = 0; n < 4; n++) { const np = nb[n]; if (np >= 0 && np < W * H && tMask[np] && !vis[np]) { vis[np] = 1; q[tl++] = np; } }
+                                    }
+                                    const cw = maxX - minX + 1, ch = maxY - minY + 1;
+                                    if (cw >= W * 0.032 && cw <= W * 0.24 && ch >= H * 0.14 && ch <= H * 0.70 && ch >= cw * 1.35 && area >= cw * ch * minR)
+                                        list.push({ left: minX, right: maxX, top: minY, bottom: maxY, w: cw, h: ch });
+                                }
+                            }
+                            return list;
+                        }
+                        let comps = extract(closed, 0.42);
+                        if (!comps.length) comps = extract(mask, 0.22);
+                        if (!comps.length) throw new Error('未能解析出試管結構，請框選完整試管截圖。');
+
+                        const widths = comps.map(c => c.w).sort((a, b) => a - b);
+                        const heights = comps.map(c => c.h).sort((a, b) => a - b);
+                        const tW = widths[Math.floor(widths.length / 2)], tH = heights[Math.floor(heights.length / 2)];
+                        comps.sort((a, b) => a.top - b.top);
+                        const rows = [];
+                        comps.forEach(c => {
+                            const mr = rows.find(r => Math.abs(r.top - c.top) < tH * 0.45);
+                            if (mr) { mr.items.push(c); mr.top = Math.min(mr.top, c.top); mr.bottom = Math.max(mr.bottom, c.bottom); }
+                            else rows.push({ top: c.top, bottom: c.bottom, items: [c] });
+                        });
+                        rows.sort((a, b) => a.top - b.top);
+                        let pitches = [];
+                        rows.forEach(r => { r.items.sort((a, b) => a.left - b.left); for (let i = 1; i < r.items.length; i++) { const d = r.items[i].left - r.items[i - 1].left; if (d >= tW * 1.15 && d <= tW * 2.15) pitches.push(d); } });
+                        pitches.sort((a, b) => a - b);
+                        const pitch = pitches.length ? pitches[Math.floor(pitches.length / 2)] : Math.round(tW * 1.48);
+
+                        const layoutHint = document.getElementById('wLayoutHintSelect')?.value || 'auto';
+                        const allRects = [];
+                        if (layoutHint !== 'auto' && rows.length >= 1) {
+                            const [topN, botN] = layoutHint.split('+').map(Number);
+                            const r0 = rows[0]; r0.items.sort((a, b) => a.left - b.left);
+                            const rw0 = (topN - 1) * pitch + tW;
+                            let sx0 = r0.items.length ? r0.items[0].left : Math.round((W - rw0) / 2);
+                            for (let i = 0; i < topN; i++) { const lx = Math.round(sx0 + i * pitch); allRects.push({ left: lx, right: lx + tW, top: r0.top, bottom: r0.bottom }); }
+                            if (botN > 0) {
+                                const r1 = rows[1] || { top: Math.min(H - tH - 2, r0.bottom + Math.round(tH * 0.16)), bottom: Math.min(H - 2, r0.bottom + Math.round(tH * 1.16)) };
+                                const rw1 = (botN - 1) * pitch + tW, sx1 = Math.round((W - rw1) / 2);
+                                for (let i = 0; i < botN; i++) { const lx = Math.round(sx1 + i * pitch); allRects.push({ left: lx, right: lx + tW, top: r1.top, bottom: r1.bottom }); }
+                            }
+                        } else {
+                            if (rows.length === 1 && rows[0].items.length >= 6 && rows[0].bottom + tH * 0.95 < H) {
+                                const eTop = rows[0].bottom + Math.round(tH * 0.14), eBot = Math.min(H - 2, eTop + tH);
+                                const mL = Math.round((W - tW) / 2);
+                                rows.push({ top: eTop, bottom: eBot, items: [{ left: mL, right: mL + tW, top: eTop, bottom: eBot, w: tW, h: tH }], autoEmpty: true });
+                            }
+                            rows.forEach((r, rIdx) => {
+                                r.items.sort((a, b) => a.left - b.left);
+                                const comp = [];
+                                r.items.forEach(c => {
+                                    if (comp.length) {
+                                        const prev = comp[comp.length - 1], gap = c.left - prev.left;
+                                        if (gap >= pitch * 1.72) {
+                                            const mc = Math.round(gap / pitch) - 1;
+                                            for (let m = 1; m <= mc; m++) { const mx = Math.round(prev.left + (gap / (mc + 1)) * m); comp.push({ left: mx, right: mx + tW, top: r.top, bottom: r.bottom }); }
+                                        }
+                                    }
+                                    comp.push({ left: c.left, right: c.left + tW, top: r.top, bottom: r.bottom });
+                                });
+                                if (rIdx === 1 && comp.length === 1 && !r.autoEmpty) {
+                                    for (let e = 1; e <= 2; e++) { const ex = Math.round(comp[0].left + pitch * e); comp.push({ left: ex, right: ex + tW, top: r.top, bottom: r.bottom }); }
+                                }
+                                if (rIdx === 1 && r.items.length === 3 && comp.length === 3 && rows.length === 2) {
+                                    for (let e = 1; e <= 2; e++) { const ex = Math.min(W - tW - 1, Math.round(comp[2].left + pitch * e)); comp.push({ left: ex, right: ex + tW, top: r.top, bottom: r.bottom }); }
+                                }
+                                comp.forEach(x => allRects.push(x));
+                            });
+                        }
+
+                        function sampleCap(cap) {
+                            const topS = [], botS = [];
+                            allRects.forEach(rect => {
+                                const cx = Math.round((rect.left + rect.right) / 2);
+                                let fY = -1, lY = -1;
+                                for (let y = rect.top; y <= rect.bottom; y++) {
+                                    const i = (y * W + cx) * 4, { s, v } = rgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
+                                    if ((s > 45 && v > 45) || (s < 34 && v >= 45 && v <= 84)) { if (fY === -1) fY = y; lY = y; }
+                                }
+                                if (fY !== -1 && (lY - fY) > (rect.bottom - rect.top) * 0.65) { topS.push(fY - rect.top); botS.push(lY - rect.top); }
+                            });
+                            topS.sort((a, b) => a - b); botS.sort((a, b) => a - b);
+                            const relT = topS.length ? topS[Math.floor(topS.length / 2)] : null;
+                            const relB = botS.length ? botS[Math.floor(botS.length / 2)] : null;
+
+                            const parsed = allRects.map(rect => {
+                                const bW = rect.right - rect.left + 1, bH = rect.bottom - rect.top + 1;
+                                const inT = relT !== null ? rect.top + relT : rect.top + bH * 0.08;
+                                const inB = relB !== null ? rect.top + relB : rect.bottom - bH * 0.12;
+                                const sH = (inB - inT) / cap;
+                                let sX = 0, cX = 0;
+                                for (let y = Math.round(inT + sH * 0.2); y <= Math.round(inB - sH * 0.2); y += 3) {
+                                    for (let x = rect.left; x <= rect.right; x++) {
+                                        const i = (y * W + x) * 4, { s, v } = rgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
+                                        if (s > 55 && v > 50) { sX += x; cX++; }
+                                    }
+                                }
+                                const ownCx = cX > 10 ? Math.round(sX / cX) : Math.round((rect.left + rect.right) / 2);
+                                const hSpan = Math.max(2, Math.round(bW * 0.14));
+                                const slots = [], sats = [], vals = [];
+                                for (let s = cap - 1; s >= 0; s--) {
+                                    const oT = s === 0 ? 0.24 : (s === cap - 1 ? 0.12 : 0.32);
+                                    const oB = s === 0 ? 0.46 : (s === cap - 1 ? 0.34 : 0.56);
+                                    const uY = Math.min(H - 2, Math.round(inT + (s + oT) * sH));
+                                    const lY = Math.min(H - 2, Math.round(inT + (s + oB) * sH));
+                                    const sp = (s === 0 || s === cap - 1) ? Math.max(1, Math.round(hSpan * 0.45)) : hSpan;
+                                    const pts = [[ownCx, uY], [ownCx - sp, uY], [ownCx + sp, uY], [ownCx, lY], [ownCx - sp, lY], [ownCx + sp, lY]];
+                                    const votes = {};
+                                    pts.forEach(([px, py]) => {
+                                        const x = Math.min(W - 1, Math.max(0, px)), i = (py * W + x) * 4;
+                                        const hsv = rgbToHsv(imgData[i], imgData[i + 1], imgData[i + 2]);
+                                        sats.push(hsv.s); vals.push(hsv.v);
+                                        const k = wMatchLiquidColor(imgData[i], imgData[i + 1], imgData[i + 2]) || 'EMPTY';
+                                        votes[k] = (votes[k] || 0) + 1;
+                                    });
+                                    let bk = 'EMPTY', bv = 0;
+                                    Object.entries(votes).forEach(([k, v]) => { if (k !== 'EMPTY' && v > bv) { bv = v; bk = k; } });
+                                    if (bk !== 'EMPTY') slots.push(bk);
+                                }
+                                if (sats.length) {
+                                    const avgS = sats.reduce((a, b) => a + b, 0) / sats.length;
+                                    const avgV = vals.reduce((a, b) => a + b, 0) / vals.length;
+                                    if (avgS < 58 && avgV < 60 && slots.every(c => c === '藍' || c === '灰')) return [];
+                                }
+                                return slots;
+                            });
+                            const ne = parsed.filter(t => t.length > 0).length, em = parsed.filter(t => t.length === 0).length;
+                            if (ne === 8 && em === 1) parsed.push([]);
+                            else if (ne === 6 && em === 0) parsed.push([], []);
+                            return { cap, tubes: parsed };
+                        }
+
+                        const capHint = document.getElementById('wCapHintSelect')?.value || 'auto';
+                        const cands = capHint !== 'auto' ? [Number(capHint)] : [4, 5, 6];
+                        let winner = null, bestSc = Infinity;
+                        for (const ct of cands) {
+                            const r = sampleCap(ct), cnts = {}; let tot = 0;
+                            r.tubes.forEach(t => t.forEach(c => { cnts[c] = (cnts[c] || 0) + 1; tot++; }));
+                            const ks = Object.keys(cnts); if (!tot || !ks.length) continue;
+                            let pen = 0; ks.forEach(k => pen += Math.abs(cnts[k] - ct));
+                            if (pen === 0) { winner = r; break; }
+                            if (pen / ks.length < bestSc) { bestSc = pen / ks.length; winner = r; }
+                        }
+                        if (!winner) winner = sampleCap(4);
+                        resolve({ capacity: winner.cap, tubes: winner.tubes });
+                    } catch (e) { reject(e); }
+                };
+                img.src = base64DataUrl;
+            });
+        }
+        async function wProcessRecognizeImage(b64) {
+            wLastUploadedBase64 = b64;
+            const card = document.getElementById('wVisionStatusCard'), prev = document.getElementById('wVisionPreviewImg');
+            card.classList.remove('hidden'); prev.src = b64; prev.classList.remove('hidden');
+            document.getElementById('wVisionStatusTitle').textContent = '⏳ 正在自動解析試管與顏色層次...';
+            try {
+                const res = await wRecognizeTubesLocally(b64);
+                wStopAutoPlay(); wIsPlaybackMode = false; wTubeCapacity = res.capacity;
+                wTubes = res.tubes.map(t => t.filter(c => W_COLOR_DEFS[c]).slice(0, wTubeCapacity));
+                wSolutionSteps = []; wStateHistory = []; wUpdateUI();
+                document.getElementById('wVisionStatusTitle').textContent = `✅ 辨識完成！共偵測到 ${wTubes.length} 支試管（每瓶 ${wTubeCapacity} 格）`;
+                const chk = wValidateBoard();
+                if (chk.ok) wStartSolving();
+                else wShowBanner('warning', chk.title, chk.desc);
+            } catch (err) {
+                document.getElementById('wVisionStatusTitle').textContent = `❌ 辨識失敗：${err.message}`;
+                wShowBanner('error', '圖片自動辨識失敗', err.message);
+            }
+        }
+        function wHandleImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => wProcessRecognizeImage(ev.target.result); r.readAsDataURL(f); e.target.value = ''; }
+        function wReRunLastImage() { if (wLastUploadedBase64) wProcessRecognizeImage(wLastUploadedBase64); }
+
+        // =====================================================================
+        // 模組二：羊駝躲貓貓解題引擎 (Alpaca Hide & Seek)
+        // =====================================================================
+        const A_PALETTE = [
+            { id: 0, name: '淺藍', bg: '#b4d8f8', text: '#1e3a5f', rgb: [180, 216, 248] },
+            { id: 1, name: '淺綠', bg: '#c5e6a6', text: '#244214', rgb: [197, 230, 166] },
+            { id: 2, name: '粉紅', bg: '#f5c2d1', text: '#5c1c31', rgb: [245, 194, 209] },
+            { id: 3, name: '淺紫', bg: '#d2c2f0', text: '#321c5c', rgb: [210, 194, 240] },
+            { id: 4, name: '淺黃', bg: '#fae096', text: '#57410b', rgb: [250, 224, 150] },
+            { id: 5, name: '淺橘', bg: '#f7c59f', text: '#5c2c0c', rgb: [247, 197, 159] },
+            { id: 6, name: '淺青', bg: '#a8e6e2', text: '#124a46', rgb: [168, 230, 226] },
+            { id: 7, name: '珊瑚紅', bg: '#f29b9b', text: '#5c1414', rgb: [242, 155, 155] },
+            { id: 8, name: '洋紅', bg: '#f0b2e8', text: '#54164c', rgb: [240, 178, 232] },
+            { id: 9, name: '米灰', bg: '#d4cfc7', text: '#3d3830', rgb: [212, 207, 199] }
+        ];
+        let aBoardSize = 7, aRegionGrid = [], aMarkGrid = [], aActiveTool = 'mark', aSelectedBrushId = 0, aShowCoords = true, aLastSolution = [], aLastUploadedBase64 = null;
+
+        function aLoadPresetLevel5() {
+            aBoardSize = 7;
+            aRegionGrid = [[0,0,0,0,1,2,2],[0,0,0,1,1,1,2],[0,0,3,3,1,4,4],[0,0,0,3,3,3,4],[3,3,3,3,3,6,4],[5,5,3,3,3,6,4],[5,5,5,5,6,6,6]];
+            aMarkGrid = Array.from({ length: 7 }, () => Array(7).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI();
+        }
+        function aLoadPresetLevel6() {
+            aBoardSize = 7;
+            aRegionGrid = [[1,2,2,2,2,2,2],[1,1,2,4,4,2,0],[4,4,4,4,3,3,0],[6,4,3,3,3,3,5],[6,3,3,3,3,3,5],[6,6,3,3,5,5,5],[6,6,6,6,6,5,5]];
+            aMarkGrid = Array.from({ length: 7 }, () => Array(7).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI();
+        }
+        function aLoadPresetLevel18() {
+            aBoardSize = 10;
+            aRegionGrid = [[1,1,1,1,1,2,2,2,5,5],[3,3,1,3,1,0,2,4,5,5],[3,3,3,3,0,0,4,4,5,5],[3,3,3,3,0,0,4,5,5,5],[3,8,3,3,3,0,5,5,6,6],[8,8,3,7,3,3,5,5,6,6],[8,3,3,7,3,3,9,9,6,6],[8,7,7,7,3,3,9,9,6,6],[7,7,7,7,9,9,9,9,9,6],[7,7,7,7,7,7,9,9,6,6]];
+            aMarkGrid = Array.from({ length: 10 }, () => Array(10).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI(); aSolveCurrentBoard();
+        }
+        function aResizeBoard(sz) {
+            aBoardSize = sz;
+            aRegionGrid = Array.from({ length: sz }, (_, r) => Array.from({ length: sz }, () => r % sz));
+            aMarkGrid = Array.from({ length: sz }, () => Array(sz).fill(0)); aLastSolution = []; aHideBanner(); aUpdateAllUI();
+        }
+        function aClearAlpacasOnly() { aMarkGrid = Array.from({ length: aBoardSize }, () => Array(aBoardSize).fill(0)); aLastSolution = []; aRenderBoard(); aRenderSolutionList([]); }
+        function aResetAllBoard() { aResizeBoard(aBoardSize); }
+        function aSelectMarkTool() { aActiveTool = 'mark'; aUpdateToolUI(); }
+        function aSelectBrushColor(id) { aActiveTool = 'brush'; aSelectedBrushId = id; aUpdateToolUI(); }
+        function aToggleShowCoords() { aShowCoords = !aShowCoords; document.getElementById('aCoordBtnLabel').textContent = aShowCoords ? '隱藏格子座標' : '顯示格子座標'; aRenderBoard(); }
+        function aHandleCellClick(r, c) {
+            if (aActiveTool === 'brush') { aRegionGrid[r][c] = aSelectedBrushId; aLastSolution = []; aUpdateAllUI(); }
+            else { aMarkGrid[r][c] = (aMarkGrid[r][c] + 1) % 3; aRenderBoard(); }
+        }
+        function aUpdateToolUI() {
+            const btn = document.getElementById('aToolMarkBtn');
+            btn.className = aActiveTool === 'mark'
+                ? 'py-2 px-3 rounded-xl bg-emerald-600 text-white border border-emerald-400 text-xs font-bold shadow flex items-center justify-center gap-1.5 transition'
+                : 'py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+            const grid = document.getElementById('aColorBrushGrid'); grid.innerHTML = '';
+            const cnt = Math.max(aBoardSize, 7);
+            for (let i = 0; i < Math.min(A_PALETTE.length, cnt); i++) {
+                const p = A_PALETTE[i], sel = aActiveTool === 'brush' && aSelectedBrushId === p.id;
+                const b = document.createElement('button'); b.onclick = () => aSelectBrushColor(p.id);
+                b.className = `py-2 px-1 rounded-xl text-[11px] font-bold transition transform active:scale-95 ${sel ? 'ring-2 ring-white scale-105 shadow-lg' : 'opacity-85 hover:opacity-100'}`;
+                b.style.backgroundColor = p.bg; b.style.color = p.text; b.textContent = p.name; grid.appendChild(b);
+            }
+        }
+        function aRenderBoard() {
+            const g = document.getElementById('aBoardGrid');
+            g.style.gridTemplateColumns = `repeat(${aBoardSize}, minmax(0, 1fr))`; g.innerHTML = '';
+            for (let r = 0; r < aBoardSize; r++) {
+                for (let c = 0; c < aBoardSize; c++) {
+                    const regId = aRegionGrid[r][c], pal = A_PALETTE[regId % A_PALETTE.length], mk = aMarkGrid[r][c];
+                    const cell = document.createElement('div');
+                    let bd = '';
+                    if (r === 0 || aRegionGrid[r - 1][c] !== regId) bd += ' region-border-top';
+                    if (r === aBoardSize - 1 || aRegionGrid[r + 1][c] !== regId) bd += ' region-border-bottom';
+                    if (c === 0 || aRegionGrid[r][c - 1] !== regId) bd += ' region-border-left';
+                    if (c === aBoardSize - 1 || aRegionGrid[r][c + 1] !== regId) bd += ' region-border-right';
+                    cell.className = `alpaca-cell ${bd}`; cell.style.backgroundColor = pal.bg; cell.style.color = pal.text;
+                    cell.onclick = () => aHandleCellClick(r, c);
+                    if (aShowCoords) { const sp = document.createElement('span'); sp.className = 'absolute top-1 left-1.5 text-[10px] font-bold opacity-55 leading-none'; sp.textContent = `${r + 1}-${c + 1}`; cell.appendChild(sp); }
+                    if (mk === 1) { const x = document.createElement('span'); x.className = 'text-lg sm:text-xl font-black opacity-45'; x.textContent = '✕'; cell.appendChild(x); }
+                    else if (mk === 2) { const al = document.createElement('span'); al.className = 'alpaca-badge text-2xl sm:text-3xl'; al.textContent = '🦙'; cell.appendChild(al); }
+                    g.appendChild(cell);
+                }
+            }
+        }
+        function aUpdateAllUI() {
+            [5, 6, 7, 8, 9, 10].forEach(sz => {
+                const b = document.getElementById(`aSizeBtn${sz}`);
+                if (b) b.className = aBoardSize === sz ? 'px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow transition' : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+            });
+            const u = new Set(); aRegionGrid.forEach(r => r.forEach(id => u.add(id)));
+            document.getElementById('aRegionCountBadge').textContent = `${u.size} / ${aBoardSize} 個色區`;
+            document.getElementById('aNeededRegionsText').textContent = aBoardSize;
+            aUpdateToolUI(); aRenderBoard();
+        }
+        function aSolveCurrentBoard() {
+            const u = new Set(), cells = {};
+            for (let r = 0; r < aBoardSize; r++) for (let c = 0; c < aBoardSize; c++) { const id = aRegionGrid[r][c]; u.add(id); (cells[id] = cells[id] || []).push([r, c]); }
+            if (u.size !== aBoardSize) { aShowBanner('error', `色區數量不符（目前 ${u.size} 色，需要 ${aBoardSize} 色）`, '請用右側畫筆調整色區後再求解。'); return; }
+            const order = Array.from(u).sort((a, b) => cells[a].length - cells[b].length);
+            const uR = new Uint8Array(aBoardSize), uC = new Uint8Array(aBoardSize), placed = [], sols = [];
+            function bt(idx) {
+                if (sols.length >= 2) return;
+                if (idx === order.length) { sols.push(placed.map(x => [...x])); return; }
+                const reg = order[idx];
+                for (const [r, c] of cells[reg]) {
+                    if (uR[r] || uC[c]) continue;
+                    let adj = false;
+                    for (let p = 0; p < placed.length; p++) if (Math.abs(placed[p][0] - r) <= 1 && Math.abs(placed[p][1] - c) <= 1) { adj = true; break; }
+                    if (adj) continue;
+                    uR[r] = 1; uC[c] = 1; placed.push([r, c, reg]); bt(idx + 1); placed.pop(); uR[r] = 0; uC[c] = 0;
+                }
+            }
+            bt(0);
+            if (!sols.length) { aShowBanner('error', '找不到合法的羊駝擺法', '請檢查棋盤是否有某格顏色辨識或畫錯。'); return; }
+            const sol = sols[0].sort((a, b) => a[0] - b[0]);
+            aLastSolution = sol;
+            aMarkGrid = Array.from({ length: aBoardSize }, () => Array(aBoardSize).fill(1));
+            sol.forEach(([r, c]) => { aMarkGrid[r][c] = 2; });
+            aRenderBoard(); aRenderSolutionList(sol);
+            aShowBanner('success', '🎉 已精準算出唯一通關正解！', `共 ${aBoardSize} 隻羊駝已自動標記在左側棋盤上。`);
+        }
+        function aRenderSolutionList(sol) {
+            const con = document.getElementById('aSolutionListContainer'), badge = document.getElementById('aSolutionCountBadge'), copyBtn = document.getElementById('aCopyResultBtn');
+            if (!sol || !sol.length) { badge.textContent = '尚未求解'; copyBtn.classList.add('hidden'); return; }
+            badge.textContent = `共 ${sol.length} 隻`; copyBtn.classList.remove('hidden'); con.innerHTML = '';
+            sol.forEach(([r, c, regId], idx) => {
+                const pal = A_PALETTE[regId % A_PALETTE.length];
+                const row = document.createElement('div');
+                row.className = 'rounded-xl bg-slate-950/75 border border-slate-800 px-3 py-2 flex items-center justify-between text-xs';
+                row.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center">${idx + 1}</span><span class="font-bold text-slate-100">第 ${r + 1} 橫排、第 ${c + 1} 直排</span></div><span class="px-2 py-0.5 rounded-md font-bold" style="background:${pal.bg};color:${pal.text};">${pal.name}區 🦙</span>`;
+                con.appendChild(row);
+            });
+        }
+        function aCopySolutionCoords() {
+            if (!aLastSolution.length) return;
+            const txt = `🦙 羊駝躲貓貓解答（${aBoardSize}×${aBoardSize}）：\n` + aLastSolution.map(([r, c, regId], i) => `${i + 1}. 第 ${r + 1} 橫排、第 ${c + 1} 直排（${A_PALETTE[regId % A_PALETTE.length].name}區）`).join('\n');
+            copyPlainText(txt); aShowBanner('success', '已複製座標清單', '所有羊駝擺放座標已複製到剪貼簿！');
+        }
+        function aShowBanner(type, title, desc) { setBanner('a', type, title, desc); }
+        function aHideBanner() { document.getElementById('aStatusBanner').classList.add('hidden'); }
+
+        function aRecognizeBoardLocally(base64DataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+                        const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
+                        canvas.width = W; canvas.height = H;
+                        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+                        const data = ctx.getImageData(0, 0, W, H).data;
+
+                        const isBright = (r, g, b) => {
+                            const max = Math.max(r, g, b), min = Math.min(r, g, b), lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                            if (min > 236 && (max - min) < 8) return false;
+                            return lum > 152 && max > 168 && ((max - min) >= 6 || (lum >= 188 && lum <= 228));
+                        };
+                        const rowCnt = new Int32Array(H);
+                        for (let y = 0; y < H; y++) {
+                            let c = 0;
+                            for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; }
+                            rowCnt[y] = c;
+                        }
+                        let bSY = 0, bEY = H - 1, bSpan = 0, cS = -1, gap = 0;
+                        for (let y = 0; y < H; y++) {
+                            if (rowCnt[y] >= W * 0.24) { if (cS === -1) cS = y; gap = 0; }
+                            else if (cS !== -1) { gap++; if (gap > 12) { const sp = (y - gap) - cS; if (sp > bSpan) { bSpan = sp; bSY = cS; bEY = y - gap; } cS = -1; gap = 0; } }
+                        }
+                        if (cS !== -1) { const sp = (H - 1 - gap) - cS; if (sp > bSpan) { bSpan = sp; bSY = cS; bEY = H - 1 - gap; } }
+                        if (bSpan < H * 0.25) throw new Error('未能偵測到棋盤色塊區域，請框選完整棋盤截圖。');
+
+                        let minY = bSY, maxY = bEY, minX = W, maxX = 0;
+                        const colCnt = new Int32Array(W);
+                        for (let x = 0; x < W; x++) { let c = 0; for (let y = minY; y <= maxY; y++) { const i = (y * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; } colCnt[x] = c; }
+                        for (let x = 0; x < W; x++) if (colCnt[x] >= (maxY - minY + 1) * 0.35) { minX = x; break; }
+                        for (let x = W - 1; x >= 0; x--) if (colCnt[x] >= (maxY - minY + 1) * 0.35) { maxX = x; break; }
+                        const inW = maxX - minX + 1;
+                        while (minY < maxY) { let c = 0; for (let x = minX; x <= maxX; x++) { const i = (minY * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; } if (c >= inW * 0.65) break; minY++; }
+                        while (maxY > minY) { let c = 0; for (let x = minX; x <= maxX; x++) { const i = (maxY * W + x) * 4; if (isBright(data[i], data[i + 1], data[i + 2])) c++; } if (c >= inW * 0.65) break; maxY--; }
+
+                        const bW = maxX - minX + 1, bH = maxY - minY + 1;
+                        const hint = document.getElementById('aGridHintSelect')?.value || 'auto';
+                        let N = 7;
+                        if (hint !== 'auto') N = Number(hint);
+                        else {
+                            const prof = new Float32Array(bW);
+                            for (let dx = 0; dx < bW; dx++) {
+                                let dh = 0;
+                                for (let dy = 0; dy < bH; dy += 2) { const i = ((minY + dy) * W + (minX + dx)) * 4; if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 95) dh++; }
+                                prof[dx] = dh / (bH / 2);
+                            }
+                            let val = 0, inV = false;
+                            for (let dx = Math.round(bW * 0.05); dx < Math.round(bW * 0.95); dx++) {
+                                if (prof[dx] > 0.45) { if (!inV) { val++; inV = true; } } else inV = false;
+                            }
+                            if (val + 1 >= 5 && val + 1 <= 11) N = val + 1;
+                        }
+
+                        const cW = bW / N, cH = bH / N, grid = Array.from({ length: N }, () => Array(N).fill(0));
+                        for (let r = 0; r < N; r++) {
+                            for (let c = 0; c < N; c++) {
+                                const cx = minX + (c + 0.5) * cW, cy = minY + (r + 0.5) * cH, ox = cW * 0.25, oy = cH * 0.25;
+                                const pts = [[cx - ox, cy - oy], [cx + ox, cy - oy], [cx - ox, cy + oy], [cx + ox, cy + oy]];
+                                let sr = 0, sg = 0, sb = 0;
+                                pts.forEach(([px, py]) => {
+                                    const x = Math.min(W - 1, Math.max(0, Math.round(px))), y = Math.min(H - 1, Math.max(0, Math.round(py))), i = (y * W + x) * 4;
+                                    sr += data[i]; sg += data[i + 1]; sb += data[i + 2];
+                                });
+                                const mr = sr / 4, mg = sg / 4, mb = sb / 4;
+                                let bId = 0, bDist = Infinity;
+                                A_PALETTE.forEach(p => {
+                                    const [pr, pg, pb] = p.rgb;
+                                    const d = Math.hypot(mr - pr, mg - pg, mb - pb, ((mr - mb) - (pr - pb)) * 0.85, ((mg - mb) - (pg - pb)) * 0.65);
+                                    if (d < bDist) { bDist = d; bId = p.id; }
+                                });
+                                grid[r][c] = bId;
+                            }
+                        }
+                        resolve({ size: N, grid });
+                    } catch (e) { reject(e); }
+                };
+                img.src = base64DataUrl;
+            });
+        }
+        async function aProcessRecognizeImage(b64) {
+            aLastUploadedBase64 = b64;
+            const card = document.getElementById('aVisionStatusCard'), prev = document.getElementById('aVisionPreviewImg');
+            card.classList.remove('hidden'); prev.src = b64; prev.classList.remove('hidden');
+            document.getElementById('aVisionStatusTitle').textContent = '⏳ 正在解析棋盤網格與色區...';
+            try {
+                const res = await aRecognizeBoardLocally(b64);
+                aBoardSize = res.size; aRegionGrid = res.grid;
+                aMarkGrid = Array.from({ length: aBoardSize }, () => Array(aBoardSize).fill(0));
+                aLastSolution = []; aUpdateAllUI();
+                document.getElementById('aVisionStatusTitle').textContent = `✅ 辨識完成！偵測到 ${aBoardSize}×${aBoardSize} 棋盤`;
+                aSolveCurrentBoard();
+            } catch (err) {
+                document.getElementById('aVisionStatusTitle').textContent = `❌ 辨識失敗：${err.message}`;
+                aShowBanner('error', '截圖辨識失敗', err.message);
+            }
+        }
+        function aHandleImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => aProcessRecognizeImage(ev.target.result); r.readAsDataURL(f); e.target.value = ''; }
+        function aReRunLastImage() { if (aLastUploadedBase64) aProcessRecognizeImage(aLastUploadedBase64); }
+
+        // =====================================================================
+        // 模組三：數獨解題引擎 (Sudoku 9×9 / 16×16)
+        // =====================================================================
+        let sN = 9, sBox = 3, sGiven = [], sSolved = [], sHint = [], sSelR = 0, sSelC = 0, sLastB64 = null, sPendingTens = false, sTensTimer = null;
+
+        function sInitEmpty(sz) {
+            sN = sz; sBox = Math.sqrt(sz);
+            sGiven = Array.from({ length: sN }, () => Array(sN).fill(0));
+            sSolved = Array.from({ length: sN }, () => Array(sN).fill(0));
+            sHint = Array.from({ length: sN }, () => Array(sN).fill(false));
+            sSelR = 0; sSelC = 0;
+        }
+        function sSwitchBoardSize(sz) { sInitEmpty(sz); sHideBanner(); sRenderAll(); }
+        function sLoadExpertScreenshotPreset() {
+            sInitEmpty(9);
+            sGiven = [
+                [0,0,6,0,3,0,0,0,0],[5,4,0,0,0,0,8,0,0],[0,7,0,0,0,6,5,0,4],
+                [0,0,0,0,9,7,0,5,8],[0,0,0,4,0,8,0,0,0],[1,5,0,2,6,0,0,0,0],
+                [6,0,2,3,0,0,0,8,0],[0,0,7,0,0,0,0,9,3],[0,0,0,0,2,0,6,0,0]
+            ];
+            sSelR = 0; sSelC = 2; sHideBanner(); sRenderAll();
+        }
+        function sLoadPreset16x16() {
+            sInitEmpty(16);
+            sGiven = [
+                [1,0,0,4,0,6,0,8,9,0,11,0,13,0,0,16],[0,6,7,0,9,0,11,12,0,14,0,16,1,2,0,4],
+                [9,10,0,12,13,0,15,0,1,0,3,4,0,6,7,0],[0,14,15,16,0,2,0,4,5,6,0,8,9,0,11,12],
+                [2,0,4,1,6,5,0,7,10,9,12,0,14,13,16,0],[6,5,0,7,10,0,12,11,14,13,0,15,2,1,4,3],
+                [10,9,12,0,14,13,16,15,0,1,4,3,6,0,8,7],[14,13,16,15,2,1,4,0,6,5,8,7,10,9,0,11],
+                [3,4,1,0,7,8,5,6,11,12,0,10,15,16,13,14],[7,0,5,6,11,12,9,10,15,0,13,14,3,4,1,2],
+                [11,12,9,10,0,16,13,14,3,4,1,2,7,8,0,6],[15,16,13,14,3,4,1,0,7,8,5,6,11,0,9,10],
+                [4,3,2,1,8,7,6,5,12,11,10,9,0,15,14,13],[8,7,6,5,0,11,10,9,16,15,14,13,4,3,0,1],
+                [12,0,10,9,16,15,14,13,4,3,0,1,8,7,6,5],[16,15,0,13,4,3,2,1,0,7,6,5,12,11,10,9]
+            ];
+            sHideBanner(); sRenderAll();
+        }
+        function sClearSolvedOnly() { sSolved = Array.from({ length: sN }, () => Array(sN).fill(0)); sHint = Array.from({ length: sN }, () => Array(sN).fill(false)); sHideBanner(); sRenderAll(); }
+        function sClearEntireBoard() { sInitEmpty(sN); sHideBanner(); sRenderAll(); }
+        function sGetCurBoard() { return Array.from({ length: sN }, (_, r) => Array.from({ length: sN }, (_, c) => sGiven[r][c] || sSolved[r][c])); }
+        function sFindConflicts(b) {
+            const cf = Array.from({ length: sN }, () => Array(sN).fill(false));
+            for (let r = 0; r < sN; r++) for (let c = 0; c < sN; c++) {
+                const v = b[r][c]; if (!v) continue;
+                for (let k = 0; k < sN; k++) {
+                    if (k !== c && b[r][k] === v) cf[r][c] = cf[r][k] = true;
+                    if (k !== r && b[k][c] === v) cf[r][c] = cf[k][c] = true;
+                }
+                const br = Math.floor(r / sBox) * sBox, bc = Math.floor(c / sBox) * sBox;
+                for (let rr = br; rr < br + sBox; rr++) for (let cc = bc; cc < bc + sBox; cc++)
+                    if ((rr !== r || cc !== c) && b[rr][cc] === v) cf[r][c] = cf[rr][cc] = true;
+            }
+            return cf;
+        }
+        function sSolveEngine(initB) {
+            const sz = initB.length, bx = Math.sqrt(sz), b = initB.map(r => r.slice());
+            const rM = new Uint32Array(sz), cM = new Uint32Array(sz), bM = new Uint32Array(sz), full = ((1 << (sz + 1)) - 2) >>> 0;
+            for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
+                const v = b[r][c];
+                if (v) {
+                    const bit = (1 << v) >>> 0, bi = Math.floor(r / bx) * bx + Math.floor(c / bx);
+                    if ((rM[r] & bit) || (cM[c] & bit) || (bM[bi] & bit)) return { status: 'invalid' };
+                    rM[r] |= bit; cM[c] |= bit; bM[bi] |= bit;
+                }
+            }
+            const sols = []; let nodes = 0, abort = false;
+            const popc = x => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
+            function bt() {
+                if (sols.length >= 2 || abort) return;
+                if (++nodes > 1200000) { abort = true; return; }
+                let bR = -1, bC = -1, bCand = 0, minC = sz + 2;
+                for (let r = 0; r < sz; r++) {
+                    for (let c = 0; c < sz; c++) {
+                        if (b[r][c]) continue;
+                        const bi = Math.floor(r / bx) * bx + Math.floor(c / bx);
+                        const cand = ((~(rM[r] | cM[c] | bM[bi])) & full) >>> 0;
+                        if (!cand) return;
+                        const cnt = popc(cand);
+                        if (cnt < minC) { minC = cnt; bR = r; bC = c; bCand = cand; if (cnt === 1) break; }
+                    }
+                    if (minC === 1) break;
+                }
+                if (bR === -1) { sols.push(b.map(r => r.slice())); return; }
+                const bi = Math.floor(bR / bx) * bx + Math.floor(bC / bx);
+                let cb = bCand;
+                while (cb) {
+                    const bit = (cb & -cb) >>> 0; cb ^= bit; const d = 31 - Math.clz32(bit);
+                    b[bR][bC] = d; rM[bR] |= bit; cM[bC] |= bit; bM[bi] |= bit;
+                    bt();
+                    b[bR][bC] = 0; rM[bR] &= ~bit; cM[bC] &= ~bit; bM[bi] &= ~bit;
+                    if (sols.length >= 2 || abort) return;
+                }
+            }
+            const t0 = performance.now(); bt(); const el = (performance.now() - t0).toFixed(2);
+            if (!sols.length) return { status: abort ? 'timeout' : 'unsolvable' };
+            return { status: 'solved', solution: sols[0], isUnique: !abort && sols.length === 1, elapsed: el };
+        }
+        function sSolveAllSudoku() {
+            const btn = document.getElementById('sSolveAllBtn'); btn.disabled = true;
+            setTimeout(() => {
+                try {
+                    const res = sSolveEngine(sGiven);
+                    if (res.status !== 'solved') { sShowBanner('error', '無法求解', '請檢查是否有紅色衝突格或題目數字有誤。'); return; }
+                    for (let r = 0; r < sN; r++) for (let c = 0; c < sN; c++) if (!sGiven[r][c]) sSolved[r][c] = res.solution[r][c];
+                    sRenderAll();
+                    sShowBanner('success', `🎉 已秒算出唯一通關正解！（耗時 ${res.elapsed} ms）`, '藍色數字為系統解出的答案，可直接照填過關！');
+                } finally { btn.disabled = false; }
+            }, 20);
+        }
+        function sRevealSingleHint() {
+            const cur = sGetCurBoard(), res = sSolveEngine(cur);
+            if (res.status !== 'solved') { sShowBanner('error', '無法產生提示', '目前盤面存在衝突或無解。'); return; }
+            let tR = -1, tC = -1;
+            if (!cur[sSelR][sSelC]) { tR = sSelR; tC = sSelC; }
+            else { for (let r = 0; r < sN && tR === -1; r++) for (let c = 0; c < sN; c++) if (!cur[r][c]) { tR = r; tC = c; break; } }
+            if (tR === -1) return;
+            sSolved[tR][tC] = res.solution[tR][tC]; sHint[tR][tC] = true; sSelR = tR; sSelC = tC; sRenderAll();
+            sShowBanner('success', `💡 已揭曉第 ${tR + 1} 列 第 ${tC + 1} 欄`, `該格正確數字為「${res.solution[tR][tC]}」。`);
+        }
+        function sSelectCell(r, c) { sSelR = r; sSelC = c; sPendingTens = false; sRenderAll(); }
+        function sInputNumber(num) {
+            if (num < 0 || num > sN) return;
+            sGiven[sSelR][sSelC] = num; sSolved[sSelR][sSelC] = 0; sHint[sSelR][sSelC] = false; sRenderAll();
+        }
+        function sRenderAll() {
+            document.getElementById('sModeBtn9').className = sN === 9 ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+            document.getElementById('sModeBtn16').className = sN === 16 ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+
+            const bEl = document.getElementById('sSudokuBoard'), wEl = document.getElementById('sBoardWrapper');
+            const maxPx = sN === 16 ? 620 : 500;
+            const availW = wEl && wEl.clientWidth > 100 ? wEl.clientWidth : maxPx;
+            const bPx = Math.min(maxPx, availW);
+            bEl.style.width = `${bPx}px`; bEl.style.height = `${bPx}px`;
+            bEl.style.gridTemplateColumns = `repeat(${sN}, 1fr)`; bEl.style.gridTemplateRows = `repeat(${sN}, 1fr)`;
+            bEl.className = `sudoku-grid ${sN === 16 ? 'size-16' : 'size-9'} mx-auto`;
+            bEl.innerHTML = '';
+
+            const full = sGetCurBoard(), conf = sFindConflicts(full), selV = full[sSelR][sSelC];
+            const sBR = Math.floor(sSelR / sBox), sBC = Math.floor(sSelC / sBox);
+            let filled = 0; const cnts = Array(sN + 1).fill(0);
+
+            for (let r = 0; r < sN; r++) for (let c = 0; c < sN; c++) {
+                const v = full[r][c]; if (v) { filled++; if (v <= sN) cnts[v]++; }
+                const cell = document.createElement('div');
+                let cls = ['sudoku-cell'];
+                if ((c + 1) % sBox === 0 && c !== sN - 1) cls.push('box-right');
+                if (c === sN - 1) cls.push('no-right');
+                if ((r + 1) % sBox === 0 && r !== sN - 1) cls.push('box-bottom');
+                if (r === sN - 1) cls.push('no-bottom');
+                const sameBox = Math.floor(r / sBox) === sBR && Math.floor(c / sBox) === sBC;
+                if (conf[r][c]) cls.push('cell-bg-conflict');
+                else if (r === sSelR && c === sSelC) cls.push('cell-bg-selected');
+                else if (selV && v === selV) cls.push('cell-bg-same');
+                else if (r === sSelR || c === sSelC || sameBox) cls.push('cell-bg-peer');
+                else cls.push('cell-bg-default');
+                cell.className = cls.join(' ');
+                cell.onclick = () => sSelectCell(r, c);
+                if (v) {
+                    const sp = document.createElement('span');
+                    sp.className = sGiven[r][c] ? 'num-given' : (sHint[r][c] ? 'num-hint' : 'num-solved');
+                    sp.textContent = v; cell.appendChild(sp);
+                }
+                bEl.appendChild(cell);
+            }
+            document.getElementById('sFilledCountBadge').textContent = `已填 ${filled} / ${sN * sN} 格`;
+            document.getElementById('sSelectedCoordBadge').textContent = `選取：第 ${sSelR + 1} 列 第 ${sSelC + 1} 欄`;
+            document.getElementById('sKeypadTitle').textContent = `題目數字輸入（1 ~ ${sN}）`;
+            document.getElementById('sStatsTitle').textContent = `各數字出現次數統計（每字需 ${sN} 個）`;
+
+            const kp = document.getElementById('sNumberKeypadGrid'); kp.innerHTML = '';
+            kp.className = sN === 16 ? 'grid grid-cols-6 gap-1.5' : 'grid grid-cols-5 gap-2';
+            for (let d = 1; d <= sN; d++) {
+                const b = document.createElement('button'); b.onclick = () => sInputNumber(d);
+                b.className = sN === 16 ? 'py-2 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-extrabold text-sm transition shadow' : 'py-3 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-extrabold text-lg transition shadow';
+                b.textContent = d; kp.appendChild(b);
+            }
+            const clr = document.createElement('button'); clr.onclick = () => sInputNumber(0);
+            clr.className = sN === 16 ? 'col-span-2 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-xs transition' : 'py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-sm transition';
+            clr.textContent = '清除'; kp.appendChild(clr);
+
+            const stG = document.getElementById('sDigitStatsGrid');
+            stG.className = sN === 16 ? 'grid grid-cols-8 gap-1.5 text-center' : 'grid grid-cols-9 gap-1.5 text-center';
+            stG.innerHTML = '';
+            for (let d = 1; d <= sN; d++) {
+                const c = cnts[d], box = document.createElement('div');
+                box.className = `rounded-xl py-1.5 px-1 border ${c > sN ? 'bg-rose-950/80 border-rose-500/40 text-rose-200' : (c === sN ? 'bg-emerald-950/60 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/80 border-slate-800 text-slate-200')}`;
+                box.innerHTML = `<div class="text-xs sm:text-sm font-extrabold">${d}</div><div class="text-[10px] opacity-75 mt-0.5">${c}/${sN}</div>`;
+                stG.appendChild(box);
+            }
+        }
+        function sCopyBoardText() {
+            const b = sGetCurBoard();
+            const txt = `🔢 數獨解答（${sN}×${sN}）：\n` + b.map(r => r.map(v => String(v || '.').padStart(sN === 16 ? 2 : 1, ' ')).join(' ')).join('\n');
+            copyPlainText(txt); sShowBanner('success', '已複製完整盤面', `${sN}×${sN} 數獨解答文字已複製到剪貼簿！`);
+        }
+        function sShowBanner(type, title, desc) { setBanner('s', type, title, desc); }
+        function sHideBanner() { document.getElementById('sStatusBanner').classList.add('hidden'); }
+
+        const S_TEMPLATES = (() => {
+            const tpls = {}, sz = 34, c = document.createElement('canvas'); c.width = sz; c.height = sz; const ctx = c.getContext('2d');
+            for (let d = 1; d <= 16; d++) {
+                ctx.fillStyle = '#000'; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = '#fff';
+                ctx.font = d >= 10 ? '500 20px "Inter", Arial, sans-serif' : '500 24px "Inter", Arial, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(d), sz / 2, sz / 2 + 1);
+                const img = ctx.getImageData(0, 0, sz, sz).data;
+                let minX = sz, maxX = 0, minY = sz, maxY = 0;
+                for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) if (img[(y * sz + x) * 4] > 100) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+                const nc = document.createElement('canvas'); nc.width = 20; nc.height = 22; const nctx = nc.getContext('2d');
+                nctx.fillStyle = '#000'; nctx.fillRect(0, 0, 20, 22); nctx.drawImage(c, minX, minY, maxX - minX + 1, maxY - minY + 1, 0, 0, 20, 22);
+                const nd = nctx.getImageData(0, 0, 20, 22).data, vec = new Float32Array(440);
+                for (let i = 0; i < 440; i++) vec[i] = nd[i * 4] / 255;
+                tpls[d] = vec;
+            }
+            return tpls;
+        })();
+
+        function sRecognizeScreenshot(b64) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas'), scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+                        const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
+                        canvas.width = W; canvas.height = H;
+                        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+                        const data = ctx.getImageData(0, 0, W, H).data;
+                        let gT = -1, gB = -1, bL = 0, bR = W - 1;
+                        for (let y = Math.round(H * 0.08); y < Math.round(H * 0.88); y++) {
+                            let rS = -1, bLen = 0, rL = 0, rR = 0;
+                            for (let x = 0; x < W; x++) {
+                                const i = (y * W + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2], lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                                if (lum < 215 && !(b > r + 45 && lum > 130)) { if (rS === -1) rS = x; }
+                                else if (rS !== -1) { if (x - rS > bLen) { bLen = x - rS; rL = rS; rR = x - 1; } rS = -1; }
+                            }
+                            if (rS !== -1 && (W - rS) > bLen) { bLen = W - rS; rL = rS; rR = W - 1; }
+                            if (bLen >= W * 0.75) { if (gT === -1) { gT = y; bL = rL; bR = rR; } gB = y; }
+                        }
+                        if (gT === -1 || (gB - gT) < W * 0.62) throw new Error('未能偵測到數獨棋盤外框，請確認截圖包含完整盤面。');
+                        const bW = bR - bL + 1, bH = gB - gT + 1;
+                        const hint = document.getElementById('sVisionSizeHint')?.value || 'auto';
+                        let tSz = 9;
+                        if (hint !== 'auto') tSz = Number(hint);
+                        else {
+                            let peaks = 0, inL = false;
+                            for (let x = Math.round(bL + bW * 0.03); x < Math.round(bR - bW * 0.03); x++) {
+                                let dh = 0; for (let y = gT; y <= gB; y += 3) { const i = (y * W + x) * 4; if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 210) dh++; }
+                                if (dh >= (bH / 3) * 0.65) { if (!inL) { peaks++; inL = true; } } else inL = false;
+                            }
+                            tSz = peaks >= 12 ? 16 : 9;
+                        }
+                        const cW = bW / tSz, cH = bH / tSz, grid = Array.from({ length: tSz }, () => Array(tSz).fill(0));
+                        const nc = document.createElement('canvas'); nc.width = 20; nc.height = 22; const nctx = nc.getContext('2d');
+                        for (let r = 0; r < tSz; r++) for (let c = 0; c < tSz; c++) {
+                            const x0 = Math.round(bL + (c + 0.13) * cW), x1 = Math.round(bL + (c + 0.87) * cW);
+                            const y0 = Math.round(gT + (r + 0.13) * cH), y1 = Math.round(gT + (r + 0.87) * cH);
+                            const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+                            let blue = 0, tot = 0;
+                            for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const i = (y * W + x) * 4; if (data[i + 2] > 140 && data[i + 2] > data[i] + 60 && data[i + 1] < 130) blue++; tot++; }
+                            const isBlue = blue > tot * 0.45;
+                            let minX = cw, maxX = -1, minY = ch, maxY = -1, fg = 0; const mask = new Uint8Array(cw * ch);
+                            for (let dy = 0; dy < ch; dy++) for (let dx = 0; dx < cw; dx++) {
+                                const i = ((y0 + dy) * W + (x0 + dx)) * 4, lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                                if (isBlue ? (lum > 195) : (lum < 130)) { mask[dy * cw + dx] = 1; fg++; if (dx < minX) minX = dx; if (dx > maxX) maxX = dx; if (dy < minY) minY = dy; if (dy > maxY) maxY = dy; }
+                            }
+                            if (fg < cw * ch * 0.022 || maxX <= minX || maxY <= minY) continue;
+                            const bxW = maxX - minX + 1, bxH = maxY - minY + 1; if (bxH < ch * 0.30) continue;
+                            const tc = document.createElement('canvas'); tc.width = bxW; tc.height = bxH; const tctx = tc.getContext('2d'), tImg = tctx.createImageData(bxW, bxH);
+                            for (let yy = 0; yy < bxH; yy++) for (let xx = 0; xx < bxW; xx++) { const v = mask[(minY + yy) * cw + (minX + xx)] ? 255 : 0, idx = (yy * bxW + xx) * 4; tImg.data[idx] = tImg.data[idx + 1] = tImg.data[idx + 2] = v; tImg.data[idx + 3] = 255; }
+                            tctx.putImageData(tImg, 0, 0); nctx.fillStyle = '#000'; nctx.fillRect(0, 0, 20, 22); nctx.drawImage(tc, 0, 0, bxW, bxH, 0, 0, 20, 22);
+                            const nd = nctx.getImageData(0, 0, 20, 22).data, vec = new Float32Array(440); let nA = 0;
+                            for (let k = 0; k < 440; k++) { vec[k] = nd[k * 4] / 255; nA += vec[k] * vec[k]; }
+                            nA = Math.sqrt(nA) || 1;
+                            const asp = bxW / bxH; if (asp < 0.42) { grid[r][c] = 1; continue; }
+                            const twoD = tSz === 16 && asp > 0.78;
+                            let bD = 0, bS = -1;
+                            for (let d = twoD ? 10 : 1; d <= (twoD ? 16 : 9); d++) {
+                                if (d === 1 && asp >= 0.46) continue;
+                                const tpl = S_TEMPLATES[d]; let dot = 0, nB = 0;
+                                for (let k = 0; k < 440; k++) { dot += vec[k] * tpl[k]; nB += tpl[k] * tpl[k]; }
+                                const sim = dot / (nA * (Math.sqrt(nB) || 1));
+                                if (sim > bS) { bS = sim; bD = d; }
+                            }
+                            grid[r][c] = bD;
+                        }
+                        resolve({ size: tSz, grid });
+                    } catch (e) { reject(e); }
+                };
+                img.src = b64;
+            });
+        }
+        async function sProcessRecognizeImage(b64) {
+            sLastB64 = b64;
+            const card = document.getElementById('sVisionStatusCard'), prev = document.getElementById('sVisionPreviewImg');
+            card.classList.remove('hidden'); prev.src = b64; prev.classList.remove('hidden');
+            document.getElementById('sVisionStatusTitle').textContent = '⏳ 正在自動偵測數獨外框與數字...';
+            try {
+                const res = await sRecognizeScreenshot(b64);
+                sInitEmpty(res.size); sGiven = res.grid; sRenderAll();
+                let cnt = 0; res.grid.forEach(r => r.forEach(v => { if (v > 0) cnt++; }));
+                document.getElementById('sVisionStatusTitle').textContent = `✅ 辨識完成！偵測到 ${res.size}×${res.size} 盤面（共 ${cnt} 個題目數字）`;
+                sSolveAllSudoku();
+            } catch (err) {
+                document.getElementById('sVisionStatusTitle').textContent = `❌ 辨識失敗：${err.message}`;
+                sShowBanner('error', '截圖辨識失敗', err.message);
+            }
+        }
+        function sHandleImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => sProcessRecognizeImage(ev.target.result); r.readAsDataURL(f); e.target.value = ''; }
+        function sReRunLastImage() { if (sLastB64) sProcessRecognizeImage(sLastB64); }
+
+        // =====================================================================
+        // 共用工具函式與全域鍵盤 / Ctrl+V 分流監聽
+        // =====================================================================
+        function setBanner(prefix, type, title, desc) {
+            const b = document.getElementById(`${prefix}StatusBanner`), ic = document.getElementById(`${prefix}StatusIcon`);
+            const t = document.getElementById(`${prefix}StatusTitle`), d = document.getElementById(`${prefix}StatusDesc`);
+            b.classList.remove('hidden', 'bg-rose-950/90', 'border-rose-500/40', 'text-rose-100', 'bg-emerald-950/90', 'border-emerald-500/40', 'text-emerald-100', 'bg-amber-950/90', 'border-amber-500/40', 'text-amber-100');
+            if (type === 'error') { b.classList.add('bg-rose-950/90', 'border-rose-500/40', 'text-rose-100'); ic.textContent = '❌'; }
+            else if (type === 'success') { b.classList.add('bg-emerald-950/90', 'border-emerald-500/40', 'text-emerald-100'); ic.textContent = '✅'; }
+            else { b.classList.add('bg-amber-950/90', 'border-amber-500/40', 'text-amber-100'); ic.textContent = '⚠️'; }
+            t.textContent = title; d.textContent = desc;
+        }
+        function copyPlainText(txt) {
+            const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        }
+
+        // 全域 Ctrl+V 依目前所在分頁自動分流辨識
+        window.addEventListener('paste', (event) => {
+            const items = event.clipboardData?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.startsWith('image/')) {
+                    const file = items[i].getAsFile();
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = e => {
+                            if (activeMainTool === 'water') wProcessRecognizeImage(e.target.result);
+                            else if (activeMainTool === 'alpaca') aProcessRecognizeImage(e.target.result);
+                            else sProcessRecognizeImage(e.target.result);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                    break;
+                }
+            }
+        });
+
+        // 數獨分頁鍵盤輸入監聽
+        window.addEventListener('keydown', (e) => {
+            if (activeMainTool !== 'sudoku') return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key >= '0' && e.key <= '9') {
+                const digit = Number(e.key);
+                if (sN === 16) {
+                    if (sPendingTens && digit <= 6) { clearTimeout(sTensTimer); sPendingTens = false; sInputNumber(10 + digit); return; }
+                    if (digit === 1) { sInputNumber(1); sPendingTens = true; clearTimeout(sTensTimer); sTensTimer = setTimeout(() => { sPendingTens = false; }, 1200); return; }
+                }
+                sPendingTens = false; sInputNumber(digit);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') { sPendingTens = false; sInputNumber(0); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); sSelR = (sSelR + sN - 1) % sN; sRenderAll(); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); sSelR = (sSelR + 1) % sN; sRenderAll(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); sSelC = (sSelC + sN - 1) % sN; sRenderAll(); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); sSelC = (sSelC + 1) % sN; sRenderAll(); }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            wUpdateUI();
+            aLoadPresetLevel5();
+            sLoadExpertScreenshotPreset();
+            switchMainTool('water');
+        });
+        window.addEventListener('resize', () => {
+            if (activeMainTool === 'sudoku') sRenderAll();
+        });
+    </script>
+</body>
+</html>
