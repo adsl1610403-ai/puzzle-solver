@@ -571,7 +571,7 @@
         // ==========================================================
         // 全域主導覽切換與共用 Banner 輔助
         // ==========================================================
-        let activeMainTool = 'sudoku';
+        let activeMainTool = 'water';
 
         function switchMainTool(tool) {
             activeMainTool = tool;
@@ -1786,7 +1786,7 @@
             wUpdateUI();
             aLoadPreset5();
             sLoadPreset9();
-            switchMainTool('sudoku');
+            switchMainTool('water');
         });
         window.addEventListener('resize', () => {
             if (activeMainTool === 'sudoku') sRenderAll();
