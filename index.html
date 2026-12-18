@@ -2280,24 +2280,38 @@
                         }
                         if (litCnt < 12 || maxX <= minX || maxY <= minY) return null;
                         const boxW = maxX - minX + 1, boxH = maxY - minY + 1;
-                        const unitPx = Math.max(8, Math.min(boxW, boxH) / Math.max(1, Math.min(3, Math.round(Math.min(boxW, boxH) / 14))));
-                        let estCols = Math.max(1, Math.min(5, Math.round(boxW / unitPx)));
-                        let estRows = Math.max(1, Math.min(5, Math.round(boxH / unitPx)));
-                        if (estRows === 1 && boxW > boxH * 1.4) {
-                            const midY = Math.round((minY + maxY) / 2); let runs = 0, inRun = false;
+
+                        // 全解析度自動數段數：掃描每條橫列與直欄的最大亮塊段數（2×2、T上、3×3 皆不受截圖大小影響）
+                        let maxColRuns = 0;
+                        for (let y = minY; y <= maxY; y++) {
+                            let runs = 0, inRun = false;
                             for (let x = minX; x <= maxX; x++) {
-                                const i = (midY * W + x) * 4, lit = isLit(data[i], data[i + 1], data[i + 2]);
+                                const i = (y * W + x) * 4, lit = isLit(data[i], data[i + 1], data[i + 2]);
                                 if (lit && !inRun) { runs++; inRun = true; } else if (!lit && inRun) inRun = false;
                             }
-                            estCols = (runs >= 2 && runs <= 5) ? runs : Math.max(2, Math.min(5, Math.floor((boxW / boxH) * 0.88 + 0.35)));
-                        } else if (estCols === 1 && boxH > boxW * 1.4) {
-                            const midX = Math.round((minX + maxX) / 2); let runs = 0, inRun = false;
-                            for (let y = minY; y <= maxY; y++) {
-                                const i = (y * W + midX) * 4, lit = isLit(data[i], data[i + 1], data[i + 2]);
-                                if (lit && !inRun) { runs++; inRun = true; } else if (!lit && inRun) inRun = false;
-                            }
-                            estRows = (runs >= 2 && runs <= 5) ? runs : Math.max(2, Math.min(5, Math.floor((boxH / boxW) * 0.88 + 0.35)));
+                            if (runs > maxColRuns) maxColRuns = runs;
                         }
+                        let maxRowRuns = 0;
+                        for (let x = minX; x <= maxX; x++) {
+                            let runs = 0, inRun = false;
+                            for (let y = minY; y <= maxY; y++) {
+                                const i = (y * W + x) * 4, lit = isLit(data[i], data[i + 1], data[i + 2]);
+                                if (lit && !inRun) { runs++; inRun = true; } else if (!lit && inRun) inRun = false;
+                            }
+                            if (runs > maxRowRuns) maxRowRuns = runs;
+                        }
+
+                        // 以相對棋盤寬度的比例作為備援，避免極端情況下縫隙沾黏
+                        const relUnit = Math.max(4, bw * 0.056);
+                        let estCols = maxColRuns >= 1 && maxColRuns <= 5 ? maxColRuns : Math.max(1, Math.min(5, Math.round(boxW / relUnit)));
+                        let estRows = maxRowRuns >= 1 && maxRowRuns <= 5 ? maxRowRuns : Math.max(1, Math.min(5, Math.round(boxH / relUnit)));
+                        if (estCols === 1 && boxW > boxH * 1.4) {
+                            estCols = Math.max(2, Math.min(5, Math.round(boxW / boxH)));
+                        }
+                        if (estRows === 1 && boxH > boxW * 1.4) {
+                            estRows = Math.max(2, Math.min(5, Math.round(boxH / boxW)));
+                        }
+
                         const stepX = boxW / estCols, stepY = boxH / estRows, pattern = new Set();
                         for (let r = 0; r < estRows; r++) for (let c = 0; c < estCols; c++) {
                             const px = Math.min(W - 1, Math.round(minX + (c + 0.5) * stepX));
