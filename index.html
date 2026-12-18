@@ -2305,6 +2305,11 @@
                         const relUnit = Math.max(4, bw * 0.056);
                         let estCols = maxColRuns >= 1 && maxColRuns <= 5 ? maxColRuns : Math.max(1, Math.min(5, Math.round(boxW / relUnit)));
                         let estRows = maxRowRuns >= 1 && maxRowRuns <= 5 ? maxRowRuns : Math.max(1, Math.min(5, Math.round(boxH / relUnit)));
+                        // 修正 S直 / Z直 / S橫 / Z橫：單欄最大段數雖為 2，但整體明顯偏高或偏寬（3×2 或 2×3）
+                        if (estCols === 2 && estRows === 2) {
+                            if (boxH > boxW * 1.25) estRows = 3;
+                            else if (boxW > boxH * 1.25) estCols = 3;
+                        }
                         if (estCols === 1 && boxW > boxH * 1.4) {
                             estCols = Math.max(2, Math.min(5, Math.round(boxW / boxH)));
                         }
