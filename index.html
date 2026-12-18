@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>三合一謎題解題工作站 v2.6（倒水排序・羊駝躲貓貓・全尺寸數獨）</title>
+    <title>四合一謎題解題工作站 v3.0（倒水排序・羊駝躲貓貓・全尺寸數獨・方塊拼拼樂）</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -134,6 +134,40 @@
         .num-solved { color: #38bdf8; font-weight: 700; }
         .num-hint { color: #34d399; font-weight: 800; }
 
+        /* ===== 方塊拼拼樂 8×8 樣式 ===== */
+        .bp-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .bp-cell:hover { transform: scale(1.04); z-index: 5; }
+        .bp-empty { background-color: #161d2f; border: 1px solid #263148; }
+        .bp-filled {
+            background: linear-gradient(145deg, #60a5fa, #2563eb);
+            border: 1px solid #93c5fd;
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -2px 4px rgba(0,0,0,0.25);
+        }
+        .bp-stone {
+            background: linear-gradient(145deg, #94a3b8, #475569);
+            border: 1px solid #cbd5e1;
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.25), inset 0 -2px 4px rgba(0,0,0,0.35);
+        }
+        .bp-stone::after {
+            content: '';
+            width: 34%; height: 34%;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.35);
+        }
+        .bp-step-1 { box-shadow: 0 0 0 3px #f59e0b inset, 0 0 12px rgba(245,158,11,0.55); background: linear-gradient(145deg, #fbbf24, #d97706) !important; }
+        .bp-step-2 { box-shadow: 0 0 0 3px #10b981 inset, 0 0 12px rgba(16,185,129,0.55); background: linear-gradient(145deg, #34d399, #059669) !important; }
+        .bp-step-3 { box-shadow: 0 0 0 3px #38bdf8 inset, 0 0 12px rgba(56,189,248,0.55); background: linear-gradient(145deg, #7dd3fc, #0284c7) !important; }
+
         ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
         ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 999px; }
@@ -149,22 +183,25 @@
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-emerald-500 to-blue-500 flex items-center justify-center text-xl shadow-lg">🧩</div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">三合一謎題解題工作站</h1>
-                        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v2.6 全離線秒解</span>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">四合一謎題解題工作站</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v3.0 全離線秒解</span>
                     </div>
-                    <p class="text-xs text-slate-400">支援 Ctrl+V 截圖自動辨識｜一鍵切換三大謎題求解引擎</p>
+                    <p class="text-xs text-slate-400">支援 Ctrl+V 截圖自動辨識｜一鍵切換四大謎題求解引擎</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
-                <button id="navTab-water" onclick="switchMainTool('water')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                <button id="navTab-water" onclick="switchMainTool('water')" class="px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
                     <span>🧪</span><span>倒水排序</span>
                 </button>
-                <button id="navTab-alpaca" onclick="switchMainTool('alpaca')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <button id="navTab-alpaca" onclick="switchMainTool('alpaca')" class="px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
                     <span>🦙</span><span>羊駝躲貓貓</span>
                 </button>
-                <button id="navTab-sudoku" onclick="switchMainTool('sudoku')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <button id="navTab-sudoku" onclick="switchMainTool('sudoku')" class="px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
                     <span>🔢</span><span>數獨 4~16</span>
+                </button>
+                <button id="navTab-block" onclick="switchMainTool('block')" class="px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <span>🧱</span><span>方塊拼拼樂</span>
                 </button>
             </div>
         </nav>
@@ -565,6 +602,118 @@
                 </div>
             </div>
         </main>
+
+        <!-- ========================================================== -->
+        <!-- 工具四：方塊拼拼樂 8×8 最佳擺放解題小工具                   -->
+        <!-- ========================================================== -->
+        <main id="panel-block" class="hidden space-y-5">
+            <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-2xl">🧱</span>
+                        <h2 class="text-xl font-bold text-white">方塊拼拼樂 8×8 最佳擺放解題小工具</h2>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">窮舉 6 種順序・連消最佳化</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">支援 Ctrl+V 貼上截圖自動辨識 8×8 盤面與右側 3 塊積木，一鍵算出最高連消、最不容易卡死的擺法！</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="bpLoadPresetLevel3()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition">
+                        🧩 載入第 3 關範例
+                    </button>
+                    <button onclick="bpClearBoard()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs sm:text-sm font-semibold transition">
+                        🗑️ 清空 8×8 盤面
+                    </button>
+                </div>
+            </header>
+
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">📷</div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-white">截圖自動辨識（8×8 盤面＋右側 3 塊積木）</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">框選遊戲畫面後按 Ctrl+V 貼上，或上傳截圖，自動解析盤面與待放積木。</p>
+                        </div>
+                    </div>
+                    <div>
+                        <input type="file" id="bpFileInput" accept="image/*" class="hidden" onchange="bpHandleUpload(event)">
+                        <button onclick="document.getElementById('bpFileInput').click()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold shadow-lg transition">
+                            🖼️ 選擇截圖辨識
+                        </button>
+                    </div>
+                </div>
+                <div id="bpVisionCard" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center gap-3">
+                    <img id="bpPreviewImg" src="" alt="預覽" class="w-16 h-14 object-cover rounded-lg border border-slate-700 hidden">
+                    <div class="min-w-0 flex-1">
+                        <div id="bpVisionTitle" class="text-xs sm:text-sm font-semibold text-slate-200"></div>
+                        <div id="bpVisionDesc" class="text-xs text-slate-400 mt-0.5 truncate"></div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="bpBanner" class="hidden rounded-2xl p-4 border flex items-start justify-between gap-3 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <span id="bpBannerIcon" class="text-xl">ℹ️</span>
+                    <div>
+                        <h3 id="bpBannerTitle" class="font-bold text-sm sm:text-base"></h3>
+                        <p id="bpBannerDesc" class="text-xs sm:text-sm opacity-90 mt-0.5"></p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('bpBanner').classList.add('hidden')" class="text-slate-400 hover:text-white p-1">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2 text-xs text-slate-300">
+                            <span class="font-bold">點擊格子切換：</span>
+                            <span class="px-2 py-0.5 rounded bg-[#161d2f] border border-[#263148]">空</span>
+                            <span class="px-2 py-0.5 rounded bg-blue-600 text-white">方塊</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-500 text-white">石塊</span>
+                        </div>
+                        <span id="bpFilledBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold">已佔 0 / 64 格</span>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 sm:p-4 flex items-center justify-center">
+                        <div id="bpBoardGrid" class="grid grid-cols-8 gap-1.5 w-full max-w-[440px]"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> 第 1 步</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> 第 2 步</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-500 inline-block"></span> 第 3 步</span>
+                        </div>
+                        <button id="bpApplyBtn" onclick="bpApplyBestSolution()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                            ✅ 套用這 3 步並繼續下一輪
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 space-y-5">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm sm:text-base font-bold text-white">🎲 右側 3 塊待放積木（點選要修改的欄位）</h3>
+                            <button onclick="bpClearSolutionOverlay()" class="text-xs text-slate-400 hover:text-white">清除標記</button>
+                        </div>
+
+                        <div id="bpPieceSlots" class="grid grid-cols-3 gap-3"></div>
+
+                        <button onclick="bpSolveBestPlacement()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+                            <span>🚀</span>
+                            <span>一鍵算出 3 塊最佳擺放順序</span>
+                        </button>
+
+                        <div id="bpSolutionBox" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 text-xs"></div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                        <h3 class="text-sm sm:text-base font-bold text-white">🧱 積木形狀庫（點一下套用到目前選中的欄位）</h3>
+                        <div id="bpShapeLibrary" class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-[260px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 
     <script>
@@ -575,21 +724,22 @@
 
         function switchMainTool(tool) {
             activeMainTool = tool;
-            ['water', 'alpaca', 'sudoku'].forEach(t => {
+            ['water', 'alpaca', 'sudoku', 'block'].forEach(t => {
                 const panel = document.getElementById(`panel-${t}`);
                 const tab = document.getElementById(`navTab-${t}`);
                 if (!panel || !tab) return;
                 if (t === tool) {
                     panel.classList.remove('hidden');
-                    tab.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition flex items-center justify-center gap-1.5';
+                    tab.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition flex items-center justify-center gap-1.5';
                 } else {
                     panel.classList.add('hidden');
-                    tab.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+                    tab.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
                 }
             });
             if (tool === 'water') wUpdateUI();
             if (tool === 'alpaca') aUpdateUI();
             if (tool === 'sudoku') sRenderAll();
+            if (tool === 'block') bpRenderAll();
         }
 
         function showToolBanner(prefix, type, title, desc) {
@@ -1142,27 +1292,86 @@
                     const data = ctx.getImageData(0, 0, W, H).data;
                     const isTile = (r, g, b) => {
                         const max = Math.max(r, g, b), min = Math.min(r, g, b), lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                        if (min > 236 && max - min < 8) return false;
-                        return lum > 152 && max > 168 && (max - min >= 6 || (lum >= 188 && lum <= 228));
+                        if (min > 240 && max - min < 8) return false;
+                        return lum > 155 && max > 175 && (max - min >= 8 || (lum >= 188 && lum <= 228));
                     };
-                    let minX = W, maxX = 0, minY = H, maxY = 0;
-                    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-                        const i = (y * W + x) * 4;
-                        if (isTile(data[i], data[i + 1], data[i + 2])) {
-                            if (x < minX) minX = x; if (x > maxX) maxX = x;
-                            if (y < minY) minY = y; if (y > maxY) maxY = y;
+
+                    // 避開頂部標題列（「獎勵」按鈕與愛心）和底部提示文字，只掃描主棋盤區域
+                    const scanY0 = Math.round(H * 0.14);
+                    const scanY1 = Math.round(H * 0.92);
+                    const rowHits = new Int32Array(H);
+                    const colHits = new Int32Array(W);
+                    for (let y = scanY0; y < scanY1; y++) {
+                        for (let x = 0; x < W; x++) {
+                            const i = (y * W + x) * 4;
+                            if (isTile(data[i], data[i + 1], data[i + 2])) {
+                                rowHits[y]++;
+                                colHits[x]++;
+                            }
                         }
                     }
+                    // 找出連續高密度的主要棋盤範圍（避開外框細線）
+                    let minY = -1, maxY = -1;
+                    for (let y = scanY0; y < scanY1; y++) {
+                        if (rowHits[y] > W * 0.35) {
+                            if (minY === -1) minY = y;
+                            maxY = y;
+                        }
+                    }
+                    let minX = -1, maxX = -1;
+                    const xPad = Math.round(W * 0.08);
+                    for (let x = xPad; x < W - xPad; x++) {
+                        if (colHits[x] > (maxY - minY) * 0.55) {
+                            if (minX === -1) minX = x;
+                            maxX = x;
+                        }
+                    }
+                    if (minX === -1 || maxX <= minX || minY === -1 || maxY <= minY) {
+                        throw new Error('未偵測到羊駝棋盤，請確認截圖包含完整彩色方格');
+                    }
+
+                    const boardW = maxX - minX + 1;
+                    const boardH = maxY - minY + 1;
                     const hint = document.getElementById('aGridHint').value;
-                    const sz = hint === 'auto' ? 7 : Number(hint);
-                    const cw = (maxX - minX + 1) / sz, ch = (maxY - minY + 1) / sz;
+                    let sz = 7;
+                    if (hint !== 'auto') {
+                        sz = Number(hint);
+                    } else {
+                        // 用「列與列之間的暗色縫隙」自動數出真正的 5×5 ~ 10×10 格數
+                        let gaps = 0, inGap = false;
+                        for (let y = minY + 4; y <= maxY - 4; y++) {
+                            let darkCnt = 0;
+                            for (let x = minX; x <= maxX; x += 3) {
+                                const i = (y * W + x) * 4;
+                                if (!isTile(data[i], data[i + 1], data[i + 2])) darkCnt++;
+                            }
+                            const isDarkRow = darkCnt >= (boardW / 3) * 0.72;
+                            if (isDarkRow && !inGap) { gaps++; inGap = true; }
+                            else if (!isDarkRow && inGap) { inGap = false; }
+                        }
+                        const est = gaps + 1;
+                        sz = (est >= 5 && est <= 10) ? est : 5;
+                    }
+
+                    const cw = boardW / sz, ch = boardH / sz;
                     const grid = Array.from({ length: sz }, () => Array(sz).fill(0));
                     for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-                        const px = Math.round(minX + (c + 0.25) * cw), py = Math.round(minY + (r + 0.25) * ch);
-                        const i = (py * W + px) * 4;
+                        // 取格子中心小區域平均顏色，避免踩到邊框陰影
+                        const px0 = Math.round(minX + (c + 0.38) * cw);
+                        const px1 = Math.round(minX + (c + 0.62) * cw);
+                        const py0 = Math.round(minY + (r + 0.38) * ch);
+                        const py1 = Math.round(minY + (r + 0.62) * ch);
+                        let sr = 0, sg = 0, sb = 0, cnt = 0;
+                        for (let py = py0; py <= py1; py += 2) {
+                            for (let px = px0; px <= px1; px += 2) {
+                                const i = (py * W + px) * 4;
+                                sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; cnt++;
+                            }
+                        }
+                        const rr = sr / (cnt || 1), gg = sg / (cnt || 1), bb = sb / (cnt || 1);
                         let best = 0, bd = Infinity;
                         A_PALETTE.forEach(p => {
-                            const d = Math.hypot(data[i] - p.rgb[0], data[i + 1] - p.rgb[1], data[i + 2] - p.rgb[2]);
+                            const d = Math.hypot(rr - p.rgb[0], gg - p.rgb[1], bb - p.rgb[2]);
                             if (d < bd) { bd = d; best = p.id; }
                         });
                         grid[r][c] = best;
@@ -1737,6 +1946,392 @@
         function sReRunLastImage() { if (sLastImg) sProcessImage(sLastImg); }
 
         // ==========================================================
+        // 模組四：方塊拼拼樂 8×8 最佳擺放求解引擎
+        // ==========================================================
+        const BP_SHAPES = [
+            { id: '1x1', name: '1×1', cells: [[0,0]] },
+            { id: '1x2', name: '1×2', cells: [[0,0],[0,1]] },
+            { id: '2x1', name: '2×1', cells: [[0,0],[1,0]] },
+            { id: '1x3', name: '1×3', cells: [[0,0],[0,1],[0,2]] },
+            { id: '3x1', name: '3×1', cells: [[0,0],[1,0],[2,0]] },
+            { id: '1x4', name: '1×4', cells: [[0,0],[0,1],[0,2],[0,3]] },
+            { id: '4x1', name: '4×1', cells: [[0,0],[1,0],[2,0],[3,0]] },
+            { id: '1x5', name: '1×5', cells: [[0,0],[0,1],[0,2],[0,3],[0,4]] },
+            { id: '5x1', name: '5×1', cells: [[0,0],[1,0],[2,0],[3,0],[4,0]] },
+            { id: '2x2', name: '2×2', cells: [[0,0],[0,1],[1,0],[1,1]] },
+            { id: '3x3', name: '3×3', cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]] },
+            { id: '2x3', name: '2×3', cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]] },
+            { id: '3x2', name: '3×2', cells: [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]] },
+            { id: 's_h', name: 'S橫', cells: [[0,1],[0,2],[1,0],[1,1]] },
+            { id: 'z_h', name: 'Z橫', cells: [[0,0],[0,1],[1,1],[1,2]] },
+            { id: 's_v', name: 'S直', cells: [[0,0],[1,0],[1,1],[2,1]] },
+            { id: 'z_v', name: 'Z直', cells: [[0,1],[1,0],[1,1],[2,0]] },
+            { id: 't_d', name: 'T下', cells: [[0,0],[0,1],[0,2],[1,1]] },
+            { id: 't_u', name: 'T上', cells: [[0,1],[1,0],[1,1],[1,2]] },
+            { id: 't_r', name: 'T右', cells: [[0,0],[1,0],[1,1],[2,0]] },
+            { id: 't_l', name: 'T左', cells: [[0,1],[1,0],[1,1],[2,1]] },
+            { id: 'l_rd', name: 'L右下', cells: [[0,0],[1,0],[2,0],[2,1]] },
+            { id: 'l_ld', name: 'L左下', cells: [[0,1],[1,1],[2,0],[2,1]] },
+            { id: 'l_ru', name: 'L右上', cells: [[0,0],[0,1],[1,0],[2,0]] },
+            { id: 'l_lu', name: 'L左上', cells: [[0,0],[0,1],[1,1],[2,1]] },
+            { id: 'lh_1', name: 'L橫1', cells: [[0,2],[1,0],[1,1],[1,2]] },
+            { id: 'lh_2', name: 'L橫2', cells: [[0,0],[1,0],[1,1],[1,2]] },
+            { id: 'lh_3', name: 'L橫3', cells: [[0,0],[0,1],[0,2],[1,0]] },
+            { id: 'lh_4', name: 'L橫4', cells: [[0,0],[0,1],[0,2],[1,2]] },
+            { id: 'c_ul', name: '小L1', cells: [[0,0],[0,1],[1,0]] },
+            { id: 'c_ur', name: '小L2', cells: [[0,0],[0,1],[1,1]] },
+            { id: 'c_dl', name: '小L3', cells: [[0,0],[1,0],[1,1]] },
+            { id: 'c_dr', name: '小L4', cells: [[0,1],[1,0],[1,1]] },
+            { id: 'bl_1', name: '大L1', cells: [[0,0],[1,0],[2,0],[2,1],[2,2]] },
+            { id: 'bl_2', name: '大L2', cells: [[0,2],[1,2],[2,0],[2,1],[2,2]] },
+            { id: 'bl_3', name: '大L3', cells: [[0,0],[0,1],[0,2],[1,0],[2,0]] },
+            { id: 'bl_4', name: '大L4', cells: [[0,0],[0,1],[0,2],[1,2],[2,2]] }
+        ];
+
+        let bpBoard = Array.from({ length: 8 }, () => Array(8).fill(0));
+        let bpSelectedSlot = 0;
+        let bpSlots = [
+            BP_SHAPES.find(s => s.id === '1x3'),
+            BP_SHAPES.find(s => s.id === 's_h'),
+            BP_SHAPES.find(s => s.id === 'l_ru')
+        ];
+        let bpBestPlan = null;
+
+        function bpLoadPresetLevel3() {
+            bpBoard = Array.from({ length: 8 }, () => Array(8).fill(0));
+            bpBoard[2][7] = 2; bpBoard[7][4] = 2; bpBoard[7][6] = 2;
+            bpSlots = [
+                BP_SHAPES.find(s => s.id === '1x3'),
+                BP_SHAPES.find(s => s.id === 's_h'),
+                BP_SHAPES.find(s => s.id === 'l_ru')
+            ];
+            bpBestPlan = null;
+            bpRenderAll();
+            bpSolveBestPlacement();
+        }
+        function bpClearBoard() {
+            bpBoard = Array.from({ length: 8 }, () => Array(8).fill(0));
+            bpBestPlan = null;
+            document.getElementById('bpBanner').classList.add('hidden');
+            bpRenderAll();
+        }
+        function bpClearSolutionOverlay() {
+            bpBestPlan = null;
+            document.getElementById('bpSolutionBox').classList.add('hidden');
+            document.getElementById('bpApplyBtn').classList.add('hidden');
+            bpRenderBoard();
+        }
+
+        function bpRenderMiniShape(shape, colorHex) {
+            let maxR = 0, maxC = 0;
+            shape.cells.forEach(([r, c]) => { if (r > maxR) maxR = r; if (c > maxC) maxC = c; });
+            const R = maxR + 1, C = maxC + 1;
+            const grid = document.createElement('div');
+            grid.className = 'inline-grid gap-[2px]';
+            grid.style.gridTemplateColumns = `repeat(${C}, 12px)`;
+            const set = new Set(shape.cells.map(([r, c]) => `${r},${c}`));
+            for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+                const dot = document.createElement('div');
+                dot.className = 'w-3 h-3 rounded-[3px]';
+                if (set.has(`${r},${c}`)) {
+                    dot.style.backgroundColor = colorHex;
+                    dot.style.boxShadow = 'inset 0 1px 2px rgba(255,255,255,0.4)';
+                } else dot.style.backgroundColor = 'transparent';
+                grid.appendChild(dot);
+            }
+            return grid;
+        }
+
+        function bpRenderBoard() {
+            const grid = document.getElementById('bpBoardGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const overlayMap = {};
+            if (bpBestPlan) {
+                bpBestPlan.forEach((step, idx) => {
+                    step.shape.cells.forEach(([dr, dc]) => { overlayMap[`${step.r + dr},${step.c + dc}`] = idx + 1; });
+                });
+            }
+            let filled = 0;
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                const val = bpBoard[r][c];
+                if (val !== 0) filled++;
+                const cell = document.createElement('div');
+                const ov = overlayMap[`${r},${c}`];
+                let cls = 'bp-cell ';
+                if (val === 2) cls += 'bp-stone';
+                else if (ov === 1) cls += 'bp-step-1';
+                else if (ov === 2) cls += 'bp-step-2';
+                else if (ov === 3) cls += 'bp-step-3';
+                else if (val === 1) cls += 'bp-filled';
+                else cls += 'bp-empty';
+                cell.className = cls;
+                cell.onclick = () => { bpBoard[r][c] = (bpBoard[r][c] + 1) % 3; bpBestPlan = null; bpRenderAll(); };
+                if (ov && val === 0) cell.innerHTML = `<span class="text-xs font-black text-slate-950">${ov}</span>`;
+                grid.appendChild(cell);
+            }
+            document.getElementById('bpFilledBadge').textContent = `已佔 ${filled} / 64 格`;
+        }
+
+        function bpRenderSlotsAndLibrary() {
+            const slotColors = ['#f59e0b', '#10b981', '#38bdf8'];
+            const slotsEl = document.getElementById('bpPieceSlots');
+            if (!slotsEl) return;
+            slotsEl.innerHTML = '';
+            bpSlots.forEach((sh, idx) => {
+                const card = document.createElement('button');
+                card.onclick = () => { bpSelectedSlot = idx; bpRenderSlotsAndLibrary(); };
+                card.className = `rounded-xl p-3 border flex flex-col items-center justify-center gap-2 min-h-[104px] transition ${
+                    bpSelectedSlot === idx ? 'bg-slate-800 border-amber-400 ring-2 ring-amber-400/50' : 'bg-slate-950 border-slate-800 hover:border-slate-600'
+                }`;
+                const lbl = document.createElement('div');
+                lbl.className = 'text-[11px] font-bold text-slate-300';
+                lbl.textContent = sh ? `積木 ${idx + 1} (${sh.name})` : `積木 ${idx + 1} (空白)`;
+                card.appendChild(lbl);
+                if (sh) card.appendChild(bpRenderMiniShape(sh, slotColors[idx]));
+                else {
+                    const emp = document.createElement('span'); emp.className = 'text-[11px] text-slate-500'; emp.textContent = '無／已放';
+                    card.appendChild(emp);
+                }
+                slotsEl.appendChild(card);
+            });
+            const libEl = document.getElementById('bpShapeLibrary');
+            libEl.innerHTML = '';
+            BP_SHAPES.forEach(sh => {
+                const btn = document.createElement('button');
+                btn.onclick = () => { bpSlots[bpSelectedSlot] = sh; bpBestPlan = null; bpRenderSlotsAndLibrary(); bpRenderBoard(); };
+                btn.className = 'rounded-xl p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center justify-center gap-1.5 min-h-[68px] transition';
+                btn.appendChild(bpRenderMiniShape(sh, '#94a3b8'));
+                const name = document.createElement('span'); name.className = 'text-[10px] text-slate-400 font-semibold'; name.textContent = sh.name;
+                btn.appendChild(name); libEl.appendChild(btn);
+            });
+        }
+
+        function bpRenderAll() { bpRenderBoard(); bpRenderSlotsAndLibrary(); }
+
+        function bpCanPlace(b, shape, r0, c0) {
+            for (const [dr, dc] of shape.cells) {
+                const r = r0 + dr, c = c0 + dc;
+                if (r < 0 || r >= 8 || c < 0 || c >= 8 || b[r][c] !== 0) return false;
+            }
+            return true;
+        }
+        function bpPlaceAndClear(b, shape, r0, c0) {
+            const nb = b.map(row => row.slice());
+            for (const [dr, dc] of shape.cells) nb[r0 + dr][c0 + dc] = 1;
+            const fullR = [], fullC = [];
+            for (let r = 0; r < 8; r++) if (nb[r].every(v => v !== 0)) fullR.push(r);
+            for (let c = 0; c < 8; c++) {
+                let ok = true; for (let r = 0; r < 8; r++) if (nb[r][c] === 0) { ok = false; break; }
+                if (ok) fullC.push(c);
+            }
+            fullR.forEach(r => { for (let c = 0; c < 8; c++) nb[r][c] = 0; });
+            fullC.forEach(c => { for (let r = 0; r < 8; r++) nb[r][c] = 0; });
+            return { nextBoard: nb, cleared: fullR.length + fullC.length };
+        }
+        function bpScoreBoard(b) {
+            let empty = 0, holes = 0, transitions = 0;
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                if (b[r][c] === 0) empty++;
+                if (c < 7 && (b[r][c] === 0) !== (b[r][c + 1] === 0)) transitions++;
+                if (r < 7 && (b[r][c] === 0) !== (b[r + 1][c] === 0)) transitions++;
+                if (b[r][c] === 0) {
+                    let w = 0;
+                    if (r === 0 || b[r - 1][c] !== 0) w++; if (r === 7 || b[r + 1][c] !== 0) w++;
+                    if (c === 0 || b[r][c - 1] !== 0) w++; if (c === 7 || b[r][c + 1] !== 0) w++;
+                    if (w === 4) holes++;
+                }
+            }
+            let has3x3 = 0;
+            for (let r = 0; r <= 5; r++) for (let c = 0; c <= 5; c++) {
+                let ok = true;
+                for (let dr = 0; dr < 3 && ok; dr++) for (let dc = 0; dc < 3; dc++) if (b[r + dr][c + dc] !== 0) { ok = false; break; }
+                if (ok) { has3x3 = 1; break; }
+            }
+            return empty * 2.5 - holes * 15 - transitions * 1.2 + has3x3 * 18;
+        }
+
+        function bpSolveBestPlacement() {
+            const activeIndices = [];
+            bpSlots.forEach((s, idx) => { if (s) activeIndices.push(idx); });
+            if (activeIndices.length === 0) { showToolBanner('bp', 'warning', '沒有待放的積木', '請先在右側形狀庫選擇至少 1 塊積木。'); return; }
+            function getPerms(arr) {
+                if (arr.length <= 1) return [arr];
+                const out = [];
+                for (let i = 0; i < arr.length; i++) {
+                    const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+                    for (const p of getPerms(rest)) out.push([arr[i], ...p]);
+                }
+                return out;
+            }
+            const perms = getPerms(activeIndices);
+            let bestScore = -Infinity, bestSteps = null, bestClearedTotal = 0;
+            function getPlacements(b, sh) {
+                const list = [];
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                    if (bpCanPlace(b, sh, r, c)) {
+                        const res = bpPlaceAndClear(b, sh, r, c);
+                        list.push({ r, c, nextBoard: res.nextBoard, cleared: res.cleared });
+                    }
+                }
+                list.sort((a, b2) => (b2.cleared * 40 + bpScoreBoard(b2.nextBoard)) - (a.cleared * 40 + bpScoreBoard(a.nextBoard)));
+                return list.slice(0, 10);
+            }
+            function dfsPerm(perm, depth, curBoard, steps, totalClear, comboBonus) {
+                if (depth === perm.length) {
+                    const sc = totalClear * 45 + comboBonus * 20 + bpScoreBoard(curBoard);
+                    if (sc > bestScore) { bestScore = sc; bestClearedTotal = totalClear; bestSteps = steps.slice(); }
+                    return;
+                }
+                const slotIdx = perm[depth], sh = bpSlots[slotIdx];
+                for (const m of getPlacements(curBoard, sh)) {
+                    steps.push({ slotIdx, shape: sh, r: m.r, c: m.c, cleared: m.cleared });
+                    dfsPerm(perm, depth + 1, m.nextBoard, steps, totalClear + m.cleared, comboBonus + (m.cleared > 0 ? 1 : 0));
+                    steps.pop();
+                }
+            }
+            for (const p of perms) dfsPerm(p, 0, bpBoard, [], 0, 0);
+            if (!bestSteps) {
+                bpBestPlan = null;
+                document.getElementById('bpSolutionBox').classList.add('hidden');
+                document.getElementById('bpApplyBtn').classList.add('hidden');
+                bpRenderBoard();
+                showToolBanner('bp', 'error', `找不到能同時放下 ${activeIndices.length} 塊的擺法`, '目前盤面空間不足以放下右側積木（不可旋轉），建議檢查盤面或積木形狀是否正確。');
+                return;
+            }
+            bpBestPlan = bestSteps; bpRenderBoard();
+            const box = document.getElementById('bpSolutionBox');
+            const colors = ['text-amber-300', 'text-emerald-300', 'text-sky-300'];
+            box.innerHTML = `<div class="font-bold text-slate-200 mb-1">✨ 最佳擺放順序（共可消除 <span class="text-amber-300">${bestClearedTotal}</span> 行／列）：</div>` +
+                bestSteps.map((st, idx) =>
+                    `<div class="flex items-center justify-between py-1 border-b border-slate-800/70 last:border-b-0">
+                        <span class="${colors[idx]} font-bold">第 ${idx + 1} 步：積木 ${st.slotIdx + 1}（${st.shape.name}）</span>
+                        <span class="text-slate-300">放第 ${st.r + 1} 列、第 ${st.c + 1} 欄${st.cleared > 0 ? ` <span class="text-emerald-400 font-bold">（消 ${st.cleared} 條）</span>` : ''}</span>
+                    </div>`
+                ).join('');
+            box.classList.remove('hidden');
+            document.getElementById('bpApplyBtn').classList.remove('hidden');
+            showToolBanner('bp', 'success', `✅ 已算出最佳 ${bestSteps.length} 步擺放路線！`, bestClearedTotal > 0 ? `照著盤面依序放，共可消除 ${bestClearedTotal} 條並保持最佳空間。` : '目前無法消除，已挑選最不容易卡死的擺法。');
+        }
+
+        function bpApplyBestSolution() {
+            if (!bpBestPlan) return;
+            let cur = bpBoard.map(row => row.slice());
+            for (const step of bpBestPlan) cur = bpPlaceAndClear(cur, step.shape, step.r, step.c).nextBoard;
+            bpBoard = cur; bpBestPlan = null;
+            document.getElementById('bpSolutionBox').classList.add('hidden');
+            document.getElementById('bpApplyBtn').classList.add('hidden');
+            bpRenderAll();
+            showToolBanner('bp', 'success', '✅ 已套用這 3 步！', '請貼上新截圖或在右側選取下一輪的 3 塊積木繼續計算。');
+        }
+
+        function bpProcessImage(b64) {
+            const card = document.getElementById('bpVisionCard'), prev = document.getElementById('bpPreviewImg');
+            card.classList.remove('hidden'); prev.src = b64; prev.classList.remove('hidden');
+            document.getElementById('bpVisionTitle').textContent = '⏳ 正在自動偵測 8×8 棋盤與方塊...';
+            document.getElementById('bpVisionDesc').textContent = '';
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+                    const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
+                    canvas.width = W; canvas.height = H;
+                    const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+                    const data = ctx.getImageData(0, 0, W, H).data;
+
+                    const gx0 = Math.round(W * 0.106), gx1 = Math.round(W * 0.712);
+                    const bw = gx1 - gx0, gy0 = Math.round(H * 0.212), gy1 = Math.min(H - 1, gy0 + bw);
+                    const cw = (gx1 - gx0) / 8, ch = (gy1 - gy0) / 8;
+                    const newB = Array.from({ length: 8 }, () => Array(8).fill(0));
+                    let foundCnt = 0;
+
+                    for (let r = 0; r < 8; r++) for (let col = 0; col < 8; col++) {
+                        const pts = [[0.46, 0.46], [0.54, 0.46], [0.46, 0.54], [0.54, 0.54]];
+                        let sr = 0, sg = 0, sb = 0;
+                        for (const [fx, fy] of pts) {
+                            const px = Math.min(W - 1, Math.max(0, Math.round(gx0 + (col + fx) * cw)));
+                            const py = Math.min(H - 1, Math.max(0, Math.round(gy0 + (r + fy) * ch)));
+                            const i = (py * W + px) * 4; sr += data[i]; sg += data[i + 1]; sb += data[i + 2];
+                        }
+                        const red = sr / 4, grn = sg / 4, blu = sb / 4;
+                        const lum = 0.299 * red + 0.587 * grn + 0.114 * blu;
+                        const sat = Math.max(red, grn, blu) - Math.min(red, grn, blu);
+                        if (lum > 140 || (lum > 62 && sat >= 28)) { newB[r][col] = 1; foundCnt++; }
+                        else if (lum >= 65 && lum <= 140 && sat < 28) { newB[r][col] = 2; foundCnt++; }
+                    }
+                    bpBoard = newB;
+
+                    const detectSlotShape = (slotIdx) => {
+                        const sx0 = Math.round(W * 0.745), sx1 = Math.round(W * 0.925);
+                        const sy0 = Math.round(gy0 + slotIdx * (bw / 3) + (bw / 3) * 0.06);
+                        const sy1 = Math.round(gy0 + (slotIdx + 1) * (bw / 3) - (bw / 3) * 0.06);
+                        let minX = sx1, maxX = sx0, minY = sy1, maxY = sy0, litCnt = 0;
+                        const isLit = (r, g, b) => {
+                            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                            return lum > 135 || (lum > 70 && sat >= 35) || (g > r + 10 && g > b + 8 && lum > 38 && sat >= 18);
+                        };
+                        for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) {
+                            const i = (y * W + x) * 4;
+                            if (isLit(data[i], data[i + 1], data[i + 2])) {
+                                litCnt++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+                            }
+                        }
+                        if (litCnt < 12 || maxX <= minX || maxY <= minY) return null;
+                        const boxW = maxX - minX + 1, boxH = maxY - minY + 1;
+                        const unitPx = Math.max(8, Math.min(boxW, boxH) / Math.max(1, Math.min(3, Math.round(Math.min(boxW, boxH) / 14))));
+                        let estCols = Math.max(1, Math.min(5, Math.round(boxW / unitPx)));
+                        let estRows = Math.max(1, Math.min(5, Math.round(boxH / unitPx)));
+                        if (estRows === 1 && boxW > boxH * 1.4) {
+                            const midY = Math.round((minY + maxY) / 2); let runs = 0, inRun = false;
+                            for (let x = minX; x <= maxX; x++) {
+                                const i = (midY * W + x) * 4, lit = isLit(data[i], data[i + 1], data[i + 2]);
+                                if (lit && !inRun) { runs++; inRun = true; } else if (!lit && inRun) inRun = false;
+                            }
+                            estCols = (runs >= 2 && runs <= 5) ? runs : Math.max(2, Math.min(5, Math.floor((boxW / boxH) * 0.88 + 0.35)));
+                        } else if (estCols === 1 && boxH > boxW * 1.4) {
+                            const midX = Math.round((minX + maxX) / 2); let runs = 0, inRun = false;
+                            for (let y = minY; y <= maxY; y++) {
+                                const i = (y * W + midX) * 4, lit = isLit(data[i], data[i + 1], data[i + 2]);
+                                if (lit && !inRun) { runs++; inRun = true; } else if (!lit && inRun) inRun = false;
+                            }
+                            estRows = (runs >= 2 && runs <= 5) ? runs : Math.max(2, Math.min(5, Math.floor((boxH / boxW) * 0.88 + 0.35)));
+                        }
+                        const stepX = boxW / estCols, stepY = boxH / estRows, pattern = new Set();
+                        for (let r = 0; r < estRows; r++) for (let c = 0; c < estCols; c++) {
+                            const px = Math.min(W - 1, Math.round(minX + (c + 0.5) * stepX));
+                            const py = Math.min(H - 1, Math.round(minY + (r + 0.5) * stepY));
+                            const i = (py * W + px) * 4;
+                            if (isLit(data[i], data[i + 1], data[i + 2])) pattern.add(`${r},${c}`);
+                        }
+                        let bestShape = null, bestOverlap = -1;
+                        for (const sh of BP_SHAPES) {
+                            const sSet = new Set(sh.cells.map(([r, c]) => `${r},${c}`));
+                            let hit = 0; sSet.forEach(k => { if (pattern.has(k)) hit++; });
+                            if (sSet.size === pattern.size && hit === sSet.size) return sh;
+                            const score = hit * 10 - Math.abs(sSet.size - pattern.size) * 4;
+                            if (score > bestOverlap) { bestOverlap = score; bestShape = sh; }
+                        }
+                        return bestShape;
+                    };
+
+                    const detectedNames = [];
+                    for (let s = 0; s < 3; s++) {
+                        const sh = detectSlotShape(s); bpSlots[s] = sh || null;
+                        if (sh) detectedNames.push(sh.name);
+                    }
+                    bpBestPlan = null; bpRenderAll();
+                    document.getElementById('bpVisionTitle').textContent = `✅ 盤面與積木解析完成（盤面 ${foundCnt} 格｜積木：${detectedNames.join('、') || '未偵測'}）`;
+                    document.getElementById('bpVisionDesc').textContent = '已自動帶入右側 3 塊積木並計算最佳擺放順序！';
+                    bpSolveBestPlacement();
+                } catch (err) { document.getElementById('bpVisionTitle').textContent = `❌ ${err.message}`; }
+            };
+            img.src = b64;
+        }
+        function bpHandleUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => bpProcessImage(ev.target.result); r.readAsDataURL(f); }
+
+        // ==========================================================
         // 全域貼上與鍵盤事件（依目前啟用分頁分派）
         // ==========================================================
         window.addEventListener('paste', (event) => {
@@ -1750,6 +2345,7 @@
                         reader.onload = e => {
                             if (activeMainTool === 'water') wProcessImage(e.target.result);
                             else if (activeMainTool === 'alpaca') aProcessImage(e.target.result);
+                            else if (activeMainTool === 'block') bpProcessImage(e.target.result);
                             else sProcessImage(e.target.result);
                         };
                         reader.readAsDataURL(file);
@@ -1786,7 +2382,9 @@
             wUpdateUI();
             aLoadPreset5();
             sLoadPreset9();
+            bpLoadPresetLevel3();
             switchMainTool('water');
+            window.scrollTo(0, 0);
         });
         window.addEventListener('resize', () => {
             if (activeMainTool === 'sudoku') sRenderAll();
