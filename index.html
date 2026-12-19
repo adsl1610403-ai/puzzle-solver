@@ -1084,56 +1084,191 @@
             img.onload = () => {
                 try {
                     const c = document.createElement('canvas');
-                    const sc = Math.min(1, 960 / Math.max(img.width, img.height));
+                    const sc = Math.min(1, 900 / Math.max(img.width, img.height));
                     const W = Math.round(img.width * sc), H = Math.round(img.height * sc);
                     c.width = W; c.height = H;
-                    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(img, 0, 0, W, H);
                     const data = ctx.getImageData(0, 0, W, H).data;
-                    const mask = new Uint8Array(W * H);
-                    for (let y = 4; y < H - 4; y++) {
+
+                    // 1. 偵測所有高飽和亮色液體像素（避開深藍背景、頂部標題列、底部按鈕列與白色試管口反光）
+                    const yMinScan = Math.round(H * 0.20);
+                    const yMaxScan = Math.round(H * 0.78);
+                    const rowHits = new Int32Array(H);
+                    for (let y = yMinScan; y < yMaxScan; y++) {
                         for (let x = 4; x < W - 4; x++) {
                             const i = (y * W + x) * 4;
                             const { s, v } = wRgbToHsv(data[i], data[i + 1], data[i + 2]);
-                            if ((s > 50 && v > 45) || (s < 34 && v >= 45 && v <= 85)) mask[y * W + x] = 1;
-                        }
-                    }
-                    const vis = new Uint8Array(W * H), q = new Int32Array(W * H), comps = [];
-                    for (let y = 4; y < H - 4; y++) {
-                        for (let x = 4; x < W - 4; x++) {
-                            const sp = y * W + x; if (!mask[sp] || vis[sp]) continue;
-                            let hd = 0, tl = 0; q[tl++] = sp; vis[sp] = 1;
-                            let minX = x, maxX = x, minY = y, maxY = y;
-                            while (hd < tl) {
-                                const p = q[hd++], py = (p / W) | 0, px = p - py * W;
-                                if (px < minX) minX = px; if (px > maxX) maxX = px;
-                                if (py < minY) minY = py; if (py > maxY) maxY = py;
-                                [p - 1, p + 1, p - W, p + W].forEach(np => {
-                                    if (np >= 0 && np < W * H && mask[np] && !vis[np]) { vis[np] = 1; q[tl++] = np; }
-                                });
-                            }
-                            const cw = maxX - minX + 1, ch = maxY - minY + 1;
-                            if (cw >= W * 0.03 && cw <= W * 0.24 && ch >= H * 0.14 && ch <= H * 0.7 && ch >= cw * 1.3) {
-                                comps.push({ left: minX, right: maxX, top: minY, bottom: maxY, w: cw, h: ch });
+                            if (s > 48 && v > 50) {
+                                rowHits[y]++;
                             }
                         }
                     }
-                    if (!comps.length) throw new Error('未偵測到試管');
-                    comps.sort((a, b) => a.top - b.top);
+
+                    // 依垂直投影切出「一排或兩排」液體區域（支援單排、上7+下1、上7+下3 等雙排佈局）
+                    const rowBands = [];
+                    let inBand = false, bStart = 0;
+                    for (let y = yMinScan; y < yMaxScan; y++) {
+                        const hit = rowHits[y] > W * 0.04;
+                        if (hit && !inBand) { inBand = true; bStart = y; }
+                        else if (!hit && inBand) {
+                            inBand = false;
+                            if (y - bStart >= H * 0.12) rowBands.push({ top: bStart, bot: y - 1 });
+                        }
+                    }
+                    if (inBand && (yMaxScan - bStart) >= H * 0.12) rowBands.push({ top: bStart, bot: yMaxScan - 1 });
+                    if (!rowBands.length) throw new Error('未偵測到試管液體');
+
                     const capHint = document.getElementById('wCapHint').value;
-                    const cap = capHint === 'auto' ? 4 : Number(capHint);
-                    const parsed = comps.map(rect => {
-                        const cx = Math.round((rect.left + rect.right) / 2);
-                        const slotH = (rect.bottom - rect.top) / cap;
-                        const arr = [];
-                        for (let s = cap - 1; s >= 0; s--) {
-                            const py = Math.round(rect.top + (s + 0.45) * slotH);
-                            const idx = (py * W + cx) * 4;
-                            const col = wMatchColor(data[idx], data[idx + 1], data[idx + 2]);
-                            if (col) arr.push(col);
+                    let cap = capHint === 'auto' ? 4 : Number(capHint);
+                    const parsed = [];
+
+                    // 若為自動格數，先用第 1 排試管的高寬比判斷是 4 / 5 / 6 格
+                    if (capHint === 'auto' && rowBands.length > 0) {
+                        const b0 = rowBands[0];
+                        const cHits0 = new Int32Array(W);
+                        for (let y = b0.top; y <= b0.bot; y++) {
+                            for (let x = 4; x < W - 4; x++) {
+                                const i = (y * W + x) * 4;
+                                const { s, v } = wRgbToHsv(data[i], data[i + 1], data[i + 2]);
+                                if ((s > 48 && v > 50) || (s < 32 && v >= 52 && v <= 85)) cHits0[x]++;
+                            }
                         }
-                        return arr;
+                        const widths = [];
+                        let inT = false, tS = 0;
+                        for (let x = 4; x < W - 4; x++) {
+                            const hit = cHits0[x] > (b0.bot - b0.top) * 0.12;
+                            if (hit && !inT) { inT = true; tS = x; }
+                            else if (!hit && inT) { inT = false; if (x - tS >= W * 0.04) widths.push(x - tS); }
+                        }
+                        if (widths.length > 0) {
+                            const avgW = widths.reduce((a, b) => a + b, 0) / widths.length;
+                            const ratio = (b0.bot - b0.top) / avgW;
+                            cap = ratio >= 4.25 ? 6 : (ratio >= 3.45 ? 5 : 4);
+                        }
+                    }
+
+                    // 逐排切出有液體的試管並採樣各格顏色
+                    rowBands.forEach(band => {
+                        const cHits = new Int32Array(W);
+                        for (let y = band.top; y <= band.bot; y++) {
+                            for (let x = 4; x < W - 4; x++) {
+                                const i = (y * W + x) * 4;
+                                const { s, v } = wRgbToHsv(data[i], data[i + 1], data[i + 2]);
+                                if (s > 48 && v > 50) cHits[x]++;
+                            }
+                        }
+                        const tubesX = [];
+                        let inT = false, tS = 0;
+                        for (let x = 4; x < W - 4; x++) {
+                            const hit = cHits[x] > (band.bot - band.top) * 0.12;
+                            if (hit && !inT) { inT = true; tS = x; }
+                            else if (!hit && inT) {
+                                inT = false;
+                                if (x - tS >= W * 0.04) tubesX.push({ l: tS, r: x - 1 });
+                            }
+                        }
+                        if (inT && (W - 4 - tS) >= W * 0.04) tubesX.push({ l: tS, r: W - 5 });
+
+                        const effTop = band.top + (band.bot - band.top) * 0.06;
+                        const effBot = band.bot - (band.bot - band.top) * 0.06;
+                        const stepY = (effBot - effTop) / cap;
+
+                        tubesX.forEach(({ l, r }) => {
+                            const cx = (l + r) / 2;
+                            const colors = [];
+                            for (let s = cap - 1; s >= 0; s--) {
+                                const py = Math.round(effTop + (s + 0.5) * stepY);
+                                let sr = 0, sg = 0, sb = 0, cnt = 0;
+                                for (const ox of [-3, 0, 3]) {
+                                    const px = Math.min(W - 1, Math.max(0, Math.round(cx + ox)));
+                                    const i = (py * W + px) * 4;
+                                    sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; cnt++;
+                                }
+                                const col = wMatchColor(sr / cnt, sg / cnt, sb / cnt);
+                                if (col) colors.push(col);
+                            }
+                            if (colors.length > 0) parsed.push(colors);
+                        });
                     });
-                    parsed.push([], []);
+
+                    // 直接偵測截圖中真正的「所有試管（含空瓶）」數量，不再用猜的
+                    const layoutHint = document.getElementById('wLayoutHint').value;
+                    let expectedTotal = parsed.length;
+                    if (layoutHint !== 'auto' && layoutHint.includes('+')) {
+                        const [a, b] = layoutHint.split('+').map(Number);
+                        expectedTotal = a + b;
+                    } else {
+                        // 避開左右各 6% 的視窗外框，並擴大底部掃描範圍至 85%
+                        const xSafeL = Math.round(W * 0.06), xSafeR = Math.round(W * 0.94);
+                        const ySafeBot = Math.round(H * 0.85);
+                        const allRowHits = new Int32Array(H);
+                        for (let y = yMinScan; y < ySafeBot; y++) {
+                            for (let x = xSafeL; x < xSafeR; x++) {
+                                const i = (y * W + x) * 4;
+                                const { s, v } = wRgbToHsv(data[i], data[i + 1], data[i + 2]);
+                                if ((s > 48 && v > 50) || (s < 42 && v >= 32)) {
+                                    allRowHits[y]++;
+                                }
+                            }
+                        }
+                        const allBands = [];
+                        let inAB = false, abStart = 0;
+                        for (let y = yMinScan; y < ySafeBot; y++) {
+                            const hit = allRowHits[y] >= 4;
+                            if (hit && !inAB) { inAB = true; abStart = y; }
+                            else if (!hit && inAB) {
+                                inAB = false;
+                                if (y - abStart >= H * 0.10) allBands.push({ top: abStart, bot: y - 1 });
+                            }
+                        }
+                        if (inAB && (ySafeBot - abStart) >= H * 0.10) allBands.push({ top: abStart, bot: ySafeBot - 1 });
+
+                        // 計算單瓶標準寬度（優先使用 W * 0.088 作為穩健尺規，避免沾黏）
+                        const unitTubeW = W * 0.088;
+                        let totalTubesDetected = 0;
+                        allBands.forEach(band => {
+                            const cHits = new Int32Array(W);
+                            // 優先掃描試管頂端瓶口與上半段：每支空瓶的瓶口橫條與雙側亮白邊框在這裡最明顯
+                            const sy0 = Math.round(band.top);
+                            const sy1 = Math.round(band.top + (band.bot - band.top) * 0.35);
+                            for (let y = sy0; y <= sy1; y++) {
+                                for (let x = xSafeL; x < xSafeR; x++) {
+                                    const i = (y * W + x) * 4;
+                                    const { s, v } = wRgbToHsv(data[i], data[i + 1], data[i + 2]);
+                                    if ((s > 45 && v > 48) || (s < 40 && v >= 38)) cHits[x]++;
+                                }
+                            }
+                            let inT = false, tS = 0;
+                            const scanH = Math.max(1, sy1 - sy0);
+                            for (let x = xSafeL; x < xSafeR; x++) {
+                                const hit = cHits[x] >= Math.max(2, scanH * 0.04);
+                                if (hit && !inT) { inT = true; tS = x; }
+                                else if (!hit && inT) {
+                                    inT = false;
+                                    const segW = x - tS;
+                                    if (segW >= W * 0.045) {
+                                        totalTubesDetected += Math.max(1, Math.round(segW / unitTubeW));
+                                    }
+                                }
+                            }
+                            if (inT) {
+                                const segW = xSafeR - tS;
+                                if (segW >= W * 0.045) {
+                                    totalTubesDetected += Math.max(1, Math.round(segW / unitTubeW));
+                                }
+                            }
+                        });
+
+                        if (totalTubesDetected > parsed.length) {
+                            expectedTotal = totalTubesDetected;
+                        } else if (parsed.length < 10) {
+                            expectedTotal = parsed.length + 1;
+                        }
+                    }
+                    const emptyNeeded = Math.max(0, expectedTotal - parsed.length);
+                    for (let e = 0; e < emptyNeeded; e++) parsed.push([]);
+
                     wCap = cap; wTubes = parsed; wPlayback = false; wUpdateUI();
                     document.getElementById('wVisionTitle').textContent = `✅ 辨識完成（共 ${wTubes.length} 瓶）`;
                     wStartSolve();
@@ -1285,11 +1420,13 @@
             img.onload = () => {
                 try {
                     const c = document.createElement('canvas');
-                    const sc = Math.min(1, 800 / Math.max(img.width, img.height));
+                    const sc = Math.min(1, 900 / Math.max(img.width, img.height));
                     const W = Math.round(img.width * sc), H = Math.round(img.height * sc);
                     c.width = W; c.height = H;
-                    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(img, 0, 0, W, H);
                     const data = ctx.getImageData(0, 0, W, H).data;
+
                     const isTile = (r, g, b) => {
                         const max = Math.max(r, g, b), min = Math.min(r, g, b), lum = 0.299 * r + 0.587 * g + 0.114 * b;
                         if (min > 240 && max - min < 8) return false;
